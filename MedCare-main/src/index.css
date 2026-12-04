@@ -1,0 +1,251 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #00647c;
+  --color-primary-container: #007f9d;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #fafdff;
+  --color-primary-fixed: #b7eaff;
+  --color-primary-fixed-dim: #6cd3f7;
+  --color-on-primary-fixed: #001f28;
+  --color-on-primary-fixed-variant: #004e61;
+  --color-inverse-primary: #6cd3f7;
+  --color-surface-tint: #006780;
+
+  --color-secondary: #3755c3;
+  --color-secondary-container: #708cfd;
+  --color-on-secondary: #ffffff;
+  --color-secondary-fixed: #dde1ff;
+  --color-secondary-fixed-dim: #b8c4ff;
+  --color-on-secondary-container: #00217a;
+  --color-on-secondary-fixed: #001453;
+  --color-on-secondary-fixed-variant: #173bab;
+
+  --color-tertiary: #894e00;
+  --color-tertiary-container: #a86516;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #fffbff;
+  --color-tertiary-fixed: #ffdcbf;
+  --color-tertiary-fixed-dim: #ffb873;
+  --color-on-tertiary-fixed: #2d1600;
+  --color-on-tertiary-fixed-variant: #6a3b00;
+
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  --color-background: #f8f9ff;
+  --color-on-background: #0b1c30;
+  --color-surface: #f8f9ff;
+  --color-surface-bright: #f8f9ff;
+  --color-surface-dim: #cbdbf5;
+  --color-surface-variant: #d3e4fe;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #eff4ff;
+  --color-surface-container: #e5eeff;
+  --color-surface-container-high: #dce9ff;
+  --color-surface-container-highest: #d3e4fe;
+  --color-on-surface: #0b1c30;
+  --color-on-surface-variant: #3e484d;
+  --color-inverse-surface: #213145;
+  --color-inverse-on-surface: #eaf1ff;
+
+  --color-outline: #6e797e;
+  --color-outline-variant: #bdc8ce;
+
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-xl: 2rem;
+  --spacing-gutter: 1rem;
+  --spacing-margin: 1.5rem;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", sans-serif;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    overscroll-behavior: none;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #f8f9ff;
+    color: #0b1c30;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined" !important;
+  font-weight: normal !important;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: "liga";
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  vertical-align: middle;
+}
+
+.font-headline-lg:not(.material-symbols-outlined),
+.text-headline-lg:not(.material-symbols-outlined) {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 32px;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.font-headline-md:not(.material-symbols-outlined),
+.text-headline-md:not(.material-symbols-outlined) {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.font-headline-sm:not(.material-symbols-outlined),
+.text-headline-sm:not(.material-symbols-outlined) {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+.font-title-lg:not(.material-symbols-outlined),
+.text-title-lg:not(.material-symbols-outlined) {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.font-title-md:not(.material-symbols-outlined),
+.text-title-md:not(.material-symbols-outlined) {
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.font-body-lg:not(.material-symbols-outlined),
+.text-body-lg:not(.material-symbols-outlined) {
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+.font-body-md:not(.material-symbols-outlined),
+.text-body-md:not(.material-symbols-outlined) {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.font-body-sm:not(.material-symbols-outlined),
+.text-body-sm:not(.material-symbols-outlined) {
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+}
+
+.font-label-lg:not(.material-symbols-outlined),
+.text-label-lg:not(.material-symbols-outlined) {
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.font-label-md:not(.material-symbols-outlined),
+.text-label-md:not(.material-symbols-outlined) {
+  font-family: "Inter", sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+}
+
+.font-label-sm:not(.material-symbols-outlined),
+.text-label-sm:not(.material-symbols-outlined) {
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.03em;
+  font-weight: 600;
+}
+
+.material-symbols-outlined.text-headline-lg {
+  font-size: 32px;
+}
+.material-symbols-outlined.text-headline-md {
+  font-size: 24px;
+}
+.material-symbols-outlined.text-headline-sm {
+  font-size: 20px;
+}
+.material-symbols-outlined.text-title-lg {
+  font-size: 18px;
+}
+.material-symbols-outlined.text-title-md {
+  font-size: 16px;
+}
+.material-symbols-outlined.text-body-lg {
+  font-size: 16px;
+}
+.material-symbols-outlined.text-body-md {
+  font-size: 14px;
+}
+.material-symbols-outlined.text-body-sm {
+  font-size: 13px;
+}
+.material-symbols-outlined.text-label-lg {
+  font-size: 14px;
+}
+.material-symbols-outlined.text-label-md {
+  font-size: 12px;
+}
+.material-symbols-outlined.text-label-sm {
+  font-size: 11px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(110, 121, 126, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 121, 126, 0.45);
+}
