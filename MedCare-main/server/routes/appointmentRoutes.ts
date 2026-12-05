@@ -157,8 +157,8 @@ appointmentRouter.post(
       const cleanReason =
         String(reason || '').trim() || 'Khám chuyên khoa theo lịch hẹn trực tuyến.';
       await conn.query(
-        `INSERT INTO \`lichhen_meta\` (\`MaLich\`, \`reason\`) VALUES (?, ?)`,
-        [newMaLich, cleanReason]
+        `UPDATE \`lịch hẹn\` SET \`reason\` = ? WHERE \`MaLich\` = ?`,
+        [cleanReason, newMaLich]
       );
 
       await conn.query(
@@ -371,10 +371,8 @@ appointmentRouter.patch(
       );
 
       await conn.query(
-        `INSERT INTO \`lichhen_meta\` (\`MaLich\`, \`cancelReason\`)
-         VALUES (?, ?)
-         ON DUPLICATE KEY UPDATE \`cancelReason\` = VALUES(\`cancelReason\`)`,
-        [maLich, fullReason]
+        `UPDATE \`lịch hẹn\` SET \`cancelReason\` = ? WHERE \`MaLich\` = ?`,
+        [fullReason, maLich]
       );
 
       await conn.query(

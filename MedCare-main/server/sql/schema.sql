@@ -294,3 +294,18 @@ LEFT JOIN `lịch hẹn` `l`
   AND `k`.`MãBacsi` = `l`.`MãBacsi`
   AND `l`.`Trạng thái` <> 'DA_HUY'
 GROUP BY `k`.`MaKhung`, `k`.`MãBacsi`, `k`.`Ngày khám`, `k`.`Giờ bắt đầu`, `k`.`Giờ kết thúc`, `k`.`Số lượt nhận`, `k`.`MãNV`;
+
+-- Catalog display fields are part of the owning entity tables.
+ALTER TABLE `chuyênkhoa`
+  ADD COLUMN `icon` varchar(50) NOT NULL DEFAULT 'medical_services',
+  ADD COLUMN `status` ENUM('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE';
+ALTER TABLE `phòng khám`
+  ADD COLUMN `specialtyId` varchar(10) DEFAULT NULL,
+  ADD COLUMN `status` ENUM('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE';
+ALTER TABLE `bác sĩ`
+  ADD COLUMN `title` varchar(100) NOT NULL DEFAULT 'Bác sĩ chuyên khoa',
+  ADD COLUMN `experience` varchar(200) NOT NULL DEFAULT '10 năm kinh nghiệm lâm sàng',
+  ADD COLUMN `avatarUrl` varchar(500) NOT NULL DEFAULT '';
+ALTER TABLE `lịch hẹn`
+  ADD COLUMN `reason` varchar(500) DEFAULT NULL,
+  ADD COLUMN `cancelReason` varchar(500) DEFAULT NULL;

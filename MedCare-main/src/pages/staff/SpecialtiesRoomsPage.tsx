@@ -289,7 +289,7 @@ export const SpecialtiesRoomsPage: React.FC = () => {
                                 : 'bg-surface-container-highest text-on-surface-variant'
                             }`}
                           >
-                            {dept.status}
+                            {isActive ? 'Đang hoạt động' : 'Tạm ngưng'}
                           </span>
                         </div>
                       </td>
@@ -374,7 +374,7 @@ export const SpecialtiesRoomsPage: React.FC = () => {
                                 : 'bg-surface-container-highest text-on-surface-variant'
                             }`}
                           >
-                            {room.status}
+                            {isActive ? 'Đang hoạt động' : 'Tạm ngưng'}
                           </span>
                         </div>
                       </td>
@@ -471,7 +471,7 @@ export const SpecialtiesRoomsPage: React.FC = () => {
                     Trạng Thái Vận Hành
                   </span>
                   <span className="font-body-sm text-on-surface-variant">
-                    Kích hoạt ACTIVE để mở tiếp nhận
+                    Kích hoạt trạng thái hoạt động để mở tiếp nhận
                   </span>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">
@@ -572,7 +572,7 @@ export const SpecialtiesRoomsPage: React.FC = () => {
                     Trạng Thái Hoạt Động
                   </span>
                   <span className="font-body-sm text-on-surface-variant">
-                    ACTIVE (Sẵn sàng tiếp nhận) / INACTIVE
+                    Đang hoạt động (sẵn sàng tiếp nhận) / Tạm ngưng
                   </span>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer">

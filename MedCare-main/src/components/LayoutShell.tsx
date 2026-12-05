@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useClinic } from '../context/ClinicContext';
-import { CLINIC_LOGO_URL } from '../data/seedData';
-import { AppRoute, UserRole } from '../types/clinic';
+import { formatDateVN } from '../services/scheduleRules';
+import { AppRoute } from '../types/clinic';
 import { Avatar } from './Avatar';
 
 interface NavGroup {
@@ -22,7 +22,6 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
     notifications,
     navigate,
     logout,
-    switchPortalRole,
     markAllNotificationsRead,
   } = useClinic();
 
@@ -68,7 +67,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
     {
       title: 'Tiếp nhận & Điều phối',
       items: [
-        { route: 'reception', label: 'Bàn Tiếp nhận & Check-in', icon: 'check_circle' },
+        { route: 'reception', label: 'Bàn Tiếp nhận người bệnh', icon: 'check_circle' },
         {
           route: 'reschedule-requests',
           label: 'Yêu cầu đổi lịch BS',
@@ -123,14 +122,6 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
     setMobileMenuOpen(false);
   };
 
-  const otherRoles: { role: UserRole; label: string; icon: string }[] = (
-    [
-      { role: 'PATIENT', label: 'Phân hệ Người bệnh', icon: 'personal_injury' },
-      { role: 'DOCTOR', label: 'Phân hệ Bác sĩ', icon: 'stethoscope' },
-      { role: 'STAFF', label: 'Phân hệ Nhân viên', icon: 'admin_panel_settings' },
-    ] as const
-  ).filter((item) => item.role !== activeRole);
-
   return (
     <div className="min-h-screen bg-surface text-on-surface">
       {/* Mobile Drawer Backdrop */}
@@ -157,7 +148,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                 MedCare
               </span>
               <span className="font-label-sm text-label-sm text-on-surface-variant">
-                Clinical Systems
+                Hệ thống Phòng khám
               </span>
             </div>
           </div>
@@ -218,47 +209,6 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
             </div>
           ))}
         </nav>
-
-        {/* Bottom Portal Role Badge + Quick Switch (Demo RBAC switcher) */}
-        <div className="px-space-md pt-space-sm border-t border-surface-container flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-space-xs px-space-sm py-1.5 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="material-symbols-outlined text-[16px] text-primary shrink-0">
-                {activeRole === 'PATIENT'
-                  ? 'badge'
-                  : activeRole === 'DOCTOR'
-                    ? 'stethoscope'
-                    : 'verified_user'}
-              </span>
-              <span className="font-semibold truncate">
-                {activeRole === 'PATIENT'
-                  ? 'Vai trò: PATIENT'
-                  : activeRole === 'DOCTOR'
-                    ? 'Vai trò: DOCTOR'
-                    : 'Vai trò: STAFF'}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            {otherRoles.map((opt) => (
-              <button
-                key={opt.role}
-                type="button"
-                onClick={() => switchPortalRole(opt.role)}
-                className="w-full flex items-center justify-between gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high text-primary font-label-md text-label-md font-semibold transition-colors border border-outline-variant/30"
-              >
-                <span className="flex items-center gap-1.5 truncate">
-                  <span className="material-symbols-outlined text-[15px]">{opt.icon}</span>
-                  <span className="truncate">{opt.label}</span>
-                </span>
-                <span className="material-symbols-outlined text-[15px] opacity-70">
-                  arrow_forward
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
       </aside>
 
       {/* Main Content Container */}
@@ -274,15 +224,6 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
             >
               <span className="material-symbols-outlined">menu</span>
             </button>
-            <img
-              src={CLINIC_LOGO_URL}
-              alt="MedCare Clinic Logo"
-              referrerPolicy="no-referrer"
-              className="h-8 w-8 rounded-lg object-contain shrink-0 bg-primary-fixed/40"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.display = 'none';
-              }}
-            />
             <span className="font-title-md text-title-md text-on-surface font-semibold truncate">
               Phòng Khám Đa Khoa MedCare
             </span>
@@ -376,10 +317,10 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                               {n.title}
                             </p>
                             <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                              {n.message}
+                              {formatDateVN(n.message)}
                             </p>
                             <span className="font-label-sm text-label-sm text-outline mt-1 block">
-                              {n.time}
+                              {formatDateVN(n.time)}
                             </span>
                           </div>
                         </button>
@@ -433,37 +374,19 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
                           : currentStaff.roleTitle}
                     </p>
                   </div>
-                  {activeRole === 'PATIENT' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProfileMenuOpen(false);
-                        navigate('profile');
-                      }}
-                      className="w-full text-left px-4 py-2.5 flex items-center gap-2.5 hover:bg-surface-container-low text-body-md text-on-surface"
-                    >
-                      <span className="material-symbols-outlined text-[18px] text-primary">
-                        person
-                      </span>
-                      <span>Hồ sơ cá nhân</span>
-                    </button>
-                  )}
-                  {otherRoles.map((opt) => (
-                    <button
-                      key={opt.role}
-                      type="button"
-                      onClick={() => {
-                        setProfileMenuOpen(false);
-                        switchPortalRole(opt.role);
-                      }}
-                      className="w-full text-left px-4 py-2.5 flex items-center gap-2.5 hover:bg-surface-container-low text-body-md text-on-surface"
-                    >
-                      <span className="material-symbols-outlined text-[18px] text-secondary">
-                        {opt.icon}
-                      </span>
-                      <span>Chuyển sang {opt.label}</span>
-                    </button>
-                  ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      navigate('profile');
+                    }}
+                    className="w-full text-left px-4 py-2.5 flex items-center gap-2.5 hover:bg-surface-container-low text-body-md text-on-surface"
+                  >
+                    <span className="material-symbols-outlined text-[18px] text-primary">
+                      person
+                    </span>
+                    <span>Xem tài khoản</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {

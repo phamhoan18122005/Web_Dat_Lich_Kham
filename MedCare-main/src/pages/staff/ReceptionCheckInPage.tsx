@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
+import { DateInput } from '../../components/DateInput';
 import { useClinic } from '../../context/ClinicContext';
 import { TODAY_DATE } from '../../data/seedData';
+import { formatDateVN } from '../../services/scheduleRules';
 import { AppointmentStatus } from '../../types/clinic';
 import { renderStatusBadge } from '../patient/MyAppointmentsPage';
 
@@ -72,11 +74,8 @@ export const ReceptionCheckInPage: React.FC = () => {
             <span className="uppercase tracking-wider">Quầy Lễ tân 01 • Ca sáng</span>
           </div>
           <h1 className="font-headline-md text-headline-md text-on-surface mt-1">
-            Bàn Tiếp nhận &amp; Check-in Người bệnh
+            Bàn Tiếp nhận Người bệnh
           </h1>
-          <p className="font-body-md text-body-md text-on-surface-variant mt-0.5">
-            Xác nhận người bệnh có mặt (BOOKED → ARRIVED) và hoàn tất phiên khám (ARRIVED → COMPLETED).
-          </p>
         </div>
 
         <div className="flex items-center gap-space-md bg-surface-container-low px-space-md py-space-sm rounded-xl self-start md:self-auto">
@@ -163,7 +162,7 @@ export const ReceptionCheckInPage: React.FC = () => {
           <p className="font-headline-lg text-headline-lg text-on-surface font-bold mt-1 tabular-nums">
             {counts.BOOKED}
           </p>
-          <span className="font-label-sm text-emerald-700 font-semibold">BOOKED</span>
+          <span className="font-label-sm text-emerald-700 font-semibold">Đã đặt</span>
         </button>
 
         <button
@@ -182,7 +181,7 @@ export const ReceptionCheckInPage: React.FC = () => {
           <p className="font-headline-lg text-headline-lg text-primary font-bold mt-1 tabular-nums">
             {counts.ARRIVED}
           </p>
-          <span className="font-label-sm text-primary font-semibold">ARRIVED</span>
+          <span className="font-label-sm text-primary font-semibold">Đã đến</span>
         </button>
 
         <button
@@ -201,7 +200,7 @@ export const ReceptionCheckInPage: React.FC = () => {
           <p className="font-headline-lg text-headline-lg text-secondary font-bold mt-1 tabular-nums">
             {counts.COMPLETED}
           </p>
-          <span className="font-label-sm text-secondary font-semibold">COMPLETED</span>
+          <span className="font-label-sm text-secondary font-semibold">Hoàn thành</span>
         </button>
 
         <button
@@ -220,7 +219,7 @@ export const ReceptionCheckInPage: React.FC = () => {
           <p className="font-headline-lg text-headline-lg text-error font-bold mt-1 tabular-nums">
             {counts.CANCELLED}
           </p>
-          <span className="font-label-sm text-error font-semibold">CANCELLED</span>
+          <span className="font-label-sm text-error font-semibold">Đã hủy</span>
         </button>
       </section>
 
@@ -241,17 +240,11 @@ export const ReceptionCheckInPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="relative">
-              <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline pointer-events-none">
-                calendar_today
-              </span>
-              <input
-                type="date"
-                value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value)}
-                className="h-10 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary tabular-nums"
-              />
-            </div>
+            <DateInput
+              value={dateFilter}
+              onChange={(val) => setDateFilter(val)}
+              className="h-10 min-w-[165px] px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md focus-within:ring-2 focus-within:ring-primary tabular-nums"
+            />
             {dateFilter && (
               <button
                 type="button"
@@ -268,10 +261,10 @@ export const ReceptionCheckInPage: React.FC = () => {
           {(
             [
               { id: 'ALL', label: 'Tất cả' },
-              { id: 'BOOKED', label: 'BOOKED' },
-              { id: 'ARRIVED', label: 'ARRIVED' },
-              { id: 'COMPLETED', label: 'COMPLETED' },
-              { id: 'CANCELLED', label: 'CANCELLED' },
+              { id: 'BOOKED', label: 'Đã đặt' },
+              { id: 'ARRIVED', label: 'Đã đến' },
+              { id: 'COMPLETED', label: 'Hoàn thành' },
+              { id: 'CANCELLED', label: 'Đã hủy' },
             ] as const
           ).map((tab) => (
             <button
@@ -359,7 +352,7 @@ export const ReceptionCheckInPage: React.FC = () => {
                         <p className="font-semibold text-on-surface">
                           {apt.startTime} - {apt.endTime}
                         </p>
-                        <p className="font-body-sm text-on-surface-variant">{apt.date}</p>
+                        <p className="font-body-sm text-on-surface-variant">{formatDateVN(apt.date)}</p>
                       </td>
                       <td className="py-3.5 px-space-md">{renderStatusBadge(apt.status)}</td>
                       <td className="py-3.5 px-space-md text-right">

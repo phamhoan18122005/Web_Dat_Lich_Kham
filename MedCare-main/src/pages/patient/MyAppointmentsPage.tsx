@@ -5,7 +5,7 @@ import {
 } from '../../components/AppointmentModals';
 import { Avatar } from '../../components/Avatar';
 import { useClinic } from '../../context/ClinicContext';
-import { isPastDateTime } from '../../services/scheduleRules';
+import { formatDateVN, isPastDateTime } from '../../services/scheduleRules';
 import { Appointment, AppointmentStatus } from '../../types/clinic';
 
 export function renderStatusBadge(status: AppointmentStatus) {
@@ -14,28 +14,28 @@ export function renderStatusBadge(status: AppointmentStatus) {
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-label-sm font-bold">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-          BOOKED (Đã đặt)
+          Đã đặt
         </span>
       );
     case 'ARRIVED':
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm font-bold">
           <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-          ARRIVED (Đã đến)
+          Đã đến
         </span>
       );
     case 'COMPLETED':
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm font-bold">
           <span className="w-1.5 h-1.5 rounded-full bg-secondary" />
-          COMPLETED (Hoàn thành)
+          Hoàn thành
         </span>
       );
     case 'CANCELLED':
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm font-bold">
           <span className="w-1.5 h-1.5 rounded-full bg-error" />
-          CANCELLED (Đã hủy)
+          Đã hủy
         </span>
       );
   }
@@ -91,54 +91,48 @@ export const MyAppointmentsPage: React.FC = () => {
       {/* Top Bento Summary Row */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
         {/* 8 Cols Patient Card */}
-        <div className="lg:col-span-8 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
-          <div className="flex items-center gap-space-md">
+        <div className="lg:col-span-8 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-lg">
+          <div className="flex items-center gap-space-lg flex-1 min-w-0">
             <Avatar
               src={currentPatient.avatarUrl}
               name={currentPatient.fullName}
-              sizeClass="w-16 h-16"
-              className="ring-4 ring-primary-fixed/60"
+              sizeClass="w-20 h-20"
+              className="ring-4 ring-primary-fixed/60 shrink-0"
             />
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+              <div className="flex items-center gap-2.5 flex-wrap">
                 <span className="px-2.5 py-0.5 rounded bg-surface-container text-primary font-mono text-label-md font-bold">
                   {currentPatient.patientCode}
                 </span>
-                <span className="inline-flex items-center gap-1 font-label-sm text-label-sm text-on-surface-variant">
-                  <span
-                    className="material-symbols-outlined text-[16px] text-primary"
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    verified
-                  </span>
-                  <span>Hồ sơ Người bệnh</span>
+                <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">
+                  Hồ sơ Người bệnh
                 </span>
               </div>
-              <h1 className="font-headline-md text-headline-md text-on-surface mt-1">
+              <h1 className="font-headline-md text-headline-md text-on-surface truncate">
                 {currentPatient.fullName}
               </h1>
-              <div className="flex items-center gap-space-md flex-wrap text-body-sm text-on-surface-variant mt-1 tabular-nums">
-                <span className="inline-flex items-center gap-1">
+              <div className="flex items-center gap-x-space-lg gap-y-1 flex-wrap text-body-sm text-on-surface-variant tabular-nums">
+                <span className="inline-flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[16px] text-primary">
                     cake
                   </span>
-                  Năm sinh: {currentPatient.birthYear}
+                  <span>Năm sinh: {currentPatient.birthYear}</span>
                 </span>
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[16px] text-primary">
                     call
                   </span>
-                  {currentPatient.phone}
+                  <span>{currentPatient.phone}</span>
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-center">
+          <div className="flex items-center gap-2.5 shrink-0 flex-wrap xl:flex-nowrap">
             <button
               type="button"
               onClick={() => navigate('profile')}
-              className="px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg flex items-center gap-1.5 transition-colors"
+              className="px-space-md py-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg whitespace-nowrap flex items-center gap-1.5 transition-colors"
             >
               <span className="material-symbols-outlined text-[18px] text-primary">
                 edit_square
@@ -148,7 +142,7 @@ export const MyAppointmentsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('booking')}
-              className="px-space-md py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg flex items-center gap-1.5 shadow-sm transition-colors"
+              className="px-space-md py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg whitespace-nowrap flex items-center gap-1.5 shadow-sm transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">add</span>
               <span>Đặt lịch mới</span>
@@ -167,7 +161,7 @@ export const MyAppointmentsPage: React.FC = () => {
             </p>
             <p className="font-body-sm text-body-sm text-primary-fixed/90 truncate">
               {nextUpcoming
-                ? `Kế tiếp: ${nextUpcoming.date} (${nextUpcoming.startTime})`
+                ? `Kế tiếp: ${formatDateVN(nextUpcoming.date)} (${nextUpcoming.startTime})`
                 : 'Chưa có lịch hẹn sắp tới'}
             </p>
           </div>
@@ -201,7 +195,7 @@ export const MyAppointmentsPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Tabs & Rule Note */}
+      {/* Tabs */}
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
         <div className="inline-flex p-1 rounded-xl bg-surface-container-low self-start">
           <button
@@ -249,13 +243,6 @@ export const MyAppointmentsPage: React.FC = () => {
               {totalCount}
             </span>
           </button>
-        </div>
-
-        <div className="flex items-center gap-2 text-body-sm text-on-surface-variant bg-surface-container-low px-3.5 py-2 rounded-lg">
-          <span className="material-symbols-outlined text-[18px] text-primary">info</span>
-          <span>
-            Chỉ cho phép đổi lịch hoặc hủy lịch với trạng thái <strong>Đã đặt (BOOKED)</strong> trước thời điểm bắt đầu khám.
-          </span>
         </div>
       </section>
 
@@ -327,7 +314,7 @@ export const MyAppointmentsPage: React.FC = () => {
                           <span>Ngày khám</span>
                         </span>
                         <span className="font-title-md text-title-md text-on-surface font-bold tabular-nums block mt-0.5">
-                          {apt.date}
+                          {formatDateVN(apt.date)}
                         </span>
                       </div>
                       <div className="p-3 rounded-lg bg-surface-container-low">
@@ -433,7 +420,7 @@ export const MyAppointmentsPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="py-3.5 px-space-md tabular-nums">
-                        <p className="font-semibold text-on-surface">{apt.date}</p>
+                        <p className="font-semibold text-on-surface">{formatDateVN(apt.date)}</p>
                         <p className="font-body-sm text-primary">
                           {apt.startTime} - {apt.endTime}
                         </p>

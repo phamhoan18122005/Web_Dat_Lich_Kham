@@ -5,9 +5,23 @@ import {
 } from '../../components/AppointmentModals';
 import { Avatar } from '../../components/Avatar';
 import { useClinic } from '../../context/ClinicContext';
-import { CLINIC_BUILDING_URL } from '../../data/seedData';
-import { isPastDateTime } from '../../services/scheduleRules';
+import { formatDateVN, isPastDateTime } from '../../services/scheduleRules';
+import { AppointmentStatus } from '../../types/clinic';
 import { renderStatusBadge } from './MyAppointmentsPage';
+
+const STATUS_LABEL_VN: Record<AppointmentStatus, string> = {
+  BOOKED: 'Đã đặt',
+  ARRIVED: 'Đã đến',
+  COMPLETED: 'Hoàn thành',
+  CANCELLED: 'Đã hủy',
+};
+
+function formatAuditActionVN(action: string): string {
+  return action
+    .replace('Check-in (ARRIVED)', 'Tiếp nhận khám')
+    .replace(/\s*\((BOOKED|ARRIVED|COMPLETED|CANCELLED|PENDING|REJECTED)\)/g, '')
+    .replace(/Check-in/gi, 'Tiếp nhận');
+}
 
 export const AppointmentDetailPage: React.FC = () => {
   const {
@@ -22,7 +36,6 @@ export const AppointmentDetailPage: React.FC = () => {
 
   const [showReschedule, setShowReschedule] = useState(false);
   const [showCancel, setShowCancel] = useState(false);
-  const [buildingImgErr, setBuildingImgErr] = useState(false);
 
   const patientAppointments = useMemo(
     () => appointments.filter((a) => a.patientId === currentPatient.id),
@@ -90,7 +103,7 @@ export const AppointmentDetailPage: React.FC = () => {
             >
               {patientAppointments.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.code} • {a.date} ({a.status})
+                  {a.code} • {formatDateVN(a.date)} ({STATUS_LABEL_VN[a.status]})
                 </option>
               ))}
             </select>
@@ -133,7 +146,7 @@ export const AppointmentDetailPage: React.FC = () => {
                 <span>Mã lịch hẹn: {appointment.code}</span>
               </span>
               <span className="font-body-sm text-on-surface-variant">
-                {specialty?.name} • Tạo lúc {appointment.createdAt}
+                {specialty?.name} • Tạo lúc {formatDateVN(appointment.createdAt)}
               </span>
             </div>
             <h1 className="font-headline-md text-headline-md text-on-surface mt-2">
@@ -150,7 +163,7 @@ export const AppointmentDetailPage: React.FC = () => {
               Ngày khám
             </span>
             <span className="font-title-lg text-title-lg text-on-surface font-bold tabular-nums mt-0.5 block">
-              {appointment.date}
+              {formatDateVN(appointment.date)}
             </span>
           </div>
           <div className="p-space-md rounded-xl bg-surface-container-low">
@@ -171,10 +184,10 @@ export const AppointmentDetailPage: React.FC = () => {
           </div>
           <div className="p-space-md rounded-xl bg-surface-container-low">
             <span className="font-label-sm text-label-sm text-on-surface-variant block">
-              Thời điểm đặt (created_at)
+              Thời điểm đặt
             </span>
             <span className="font-title-md text-title-md text-on-surface font-bold tabular-nums mt-0.5 block">
-              {appointment.createdAt}
+              {formatDateVN(appointment.createdAt)}
             </span>
           </div>
         </div>
@@ -193,14 +206,14 @@ export const AppointmentDetailPage: React.FC = () => {
               </h2>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-space-md p-space-md rounded-xl bg-surface-container-low">
+            <div className="flex flex-col sm:flex-row sm:items-start gap-space-md p-space-md rounded-xl bg-surface-container-low">
               <Avatar
                 src={doctor?.avatarUrl}
                 name={doctor?.fullName || 'Bác sĩ'}
                 sizeClass="w-16 h-16"
-                className="ring-2 ring-primary/20"
+                className="ring-2 ring-primary/20 shrink-0"
               />
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-title-lg text-title-lg text-on-surface font-bold">
                     {doctor?.fullName}
@@ -212,20 +225,21 @@ export const AppointmentDetailPage: React.FC = () => {
                 <p className="font-body-md text-body-md text-on-surface-variant mt-0.5">
                   {doctor?.title} • {doctor?.experience}
                 </p>
-                <p className="font-body-sm text-body-sm text-primary font-medium mt-1 inline-flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[16px]">domain</span>
+                <p className="font-body-sm text-body-sm text-primary font-medium mt-1 inline-flex items-start gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">
+                    domain
+                  </span>
                   <span>
                     Chuyên khoa: {specialty?.name} • {room?.name} ({room?.location})
                   </span>
                 </p>
+                {specialty?.description && (
+                  <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed mt-2 pt-2 border-t border-surface-container-high/70">
+                    {specialty.description}
+                  </p>
+                )}
               </div>
             </div>
-
-            {specialty?.description && (
-              <p className="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
-                {specialty.description}
-              </p>
-            )}
           </section>
 
           {/* Patient & Request Card */}
@@ -290,7 +304,7 @@ export const AppointmentDetailPage: React.FC = () => {
           </section>
         </div>
 
-        {/* Right 4 Cols: Audit Trail + Location */}
+        {/* Right 4 Cols: Audit Trail */}
         <aside className="lg:col-span-4 flex flex-col gap-space-lg">
           {/* Audit Trail */}
           <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
@@ -319,49 +333,17 @@ export const AppointmentDetailPage: React.FC = () => {
                       className={`absolute -left-[25px] top-1 w-3 h-3 rounded-full ring-4 ring-surface-container-lowest ${dotColor}`}
                     />
                     <p className="font-label-lg text-label-lg font-bold text-on-surface">
-                      {ev.action}
+                      {formatAuditActionVN(ev.action)}
                     </p>
                     <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-                      {ev.detail}
+                      {formatDateVN(ev.detail)}
                     </p>
                     <p className="font-label-sm text-label-sm text-outline mt-1 tabular-nums">
-                      {ev.timestamp} • {ev.actor}
+                      {formatDateVN(ev.timestamp)} • {ev.actor}
                     </p>
                   </div>
                 );
               })}
-            </div>
-          </section>
-
-          {/* Clinic Location Card */}
-          <section className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm">
-            {!buildingImgErr ? (
-              <img
-                src={CLINIC_BUILDING_URL}
-                alt="Phòng khám Đa khoa MedCare"
-                referrerPolicy="no-referrer"
-                onError={() => setBuildingImgErr(true)}
-                className="w-full h-36 object-cover bg-surface-container"
-              />
-            ) : (
-              <div className="w-full h-36 bg-gradient-to-br from-primary/20 to-secondary/15 flex items-center justify-center text-primary">
-                <span className="material-symbols-outlined text-[42px]">apartment</span>
-              </div>
-            )}
-            <div className="p-space-lg flex flex-col gap-space-sm">
-              <h3 className="font-title-md text-title-md text-on-surface font-bold flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[18px] text-primary">
-                  pin_drop
-                </span>
-                <span>Địa điểm phòng khám</span>
-              </h3>
-              <p className="font-body-sm text-body-sm text-on-surface-variant">
-                268 Nguyễn Đình Chiểu, Phường Võ Thị Sáu, Quận 3, TP. Hồ Chí Minh
-              </p>
-              <div className="flex items-center justify-between pt-2 border-t border-surface-container-low text-body-sm">
-                <span className="text-on-surface-variant">Hotline hỗ trợ:</span>
-                <span className="font-bold text-primary tabular-nums">1900 1234</span>
-              </div>
             </div>
           </section>
         </aside>

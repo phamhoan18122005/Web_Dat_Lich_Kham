@@ -3,13 +3,298 @@ import { Avatar } from '../../components/Avatar';
 import { useClinic } from '../../context/ClinicContext';
 
 export const ProfilePage: React.FC = () => {
-  const { currentPatient, updatePatientProfile, navigate } = useClinic();
+  const {
+    activeRole,
+    currentPatient,
+    currentStaff,
+    currentDoctor,
+    currentDoctorAccount,
+    specialties,
+    rooms,
+    updatePatientProfile,
+    navigate,
+  } = useClinic();
 
   const [fullName, setFullName] = useState(currentPatient.fullName);
   const [birthYear, setBirthYear] = useState(String(currentPatient.birthYear));
   const [phone, setPhone] = useState(currentPatient.phone);
   const [email, setEmail] = useState(currentPatient.email);
   const [errorMsg, setErrorMsg] = useState('');
+
+  if (activeRole === 'DOCTOR') {
+    const specialty = specialties.find((s) => s.id === currentDoctor.specialtyId);
+    const room = rooms.find((r) => r.id === currentDoctor.roomId);
+
+    return (
+      <div className="flex flex-col gap-space-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+          <div>
+            <span className="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">
+              Thông tin tài khoản bác sĩ
+            </span>
+            <h1 className="font-headline-md text-headline-md text-on-surface mt-0.5">
+              Hồ sơ tài khoản &amp; Phân công chuyên môn
+            </h1>
+          </div>
+          <div className="px-3.5 py-2 rounded-xl bg-surface-container-lowest shadow-2xs flex items-center gap-2 self-start sm:self-auto">
+            <span className="material-symbols-outlined text-[18px] text-primary">stethoscope</span>
+            <span className="font-body-sm text-on-surface-variant">Mã bác sĩ:</span>
+            <span className="font-mono font-bold text-primary">{currentDoctor.code}</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+          <div className="lg:col-span-8 flex flex-col gap-space-lg">
+            <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex items-center gap-space-md">
+              <Avatar
+                src={currentDoctor.avatarUrl}
+                name={currentDoctor.fullName}
+                sizeClass="w-16 h-16"
+                className="ring-4 ring-primary-fixed/60"
+              />
+              <div>
+                <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                  {currentDoctor.fullName}
+                </h2>
+                <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  {currentDoctor.title} •{' '}
+                  <span className="font-mono font-semibold text-primary">
+                    {currentDoctor.code}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+              <div className="pb-space-sm border-b border-surface-container-low">
+                <h3 className="font-title-lg text-title-lg text-on-surface font-bold">
+                  Thông tin tài khoản &amp; Chuyên môn
+                </h3>
+                <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  Thông tin định danh được đồng bộ từ hệ thống quản trị nhân sự phòng khám.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                <div className="p-3.5 rounded-lg bg-surface-container-low">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant block">
+                    Tên đăng nhập
+                  </span>
+                  <span className="font-mono font-semibold text-on-surface mt-1 block">
+                    {currentDoctorAccount.username}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-lg bg-surface-container-low">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant block">
+                    Chuyên khoa phụ trách
+                  </span>
+                  <span className="font-body-md font-semibold text-on-surface mt-1 block">
+                    {specialty ? `${specialty.name} (${specialty.code})` : '—'}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-lg bg-surface-container-low">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant block">
+                    Phòng khám cố định
+                  </span>
+                  <span className="font-body-md font-semibold text-on-surface mt-1 block">
+                    {room ? `${room.code} • ${room.name}` : '—'}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-lg bg-surface-container-low">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant block">
+                    Kinh nghiệm lâm sàng
+                  </span>
+                  <span className="font-body-md font-semibold text-on-surface mt-1 block">
+                    {currentDoctor.experience}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-space-sm border-t border-surface-container-low">
+                <button
+                  type="button"
+                  onClick={() => navigate('doctor-schedule')}
+                  className="px-space-lg py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg font-semibold shadow-sm transition-colors flex items-center gap-1.5"
+                >
+                  <span className="material-symbols-outlined text-[18px]">calendar_month</span>
+                  <span>Về lịch làm việc của tôi</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside className="lg:col-span-4 flex flex-col gap-space-lg">
+            <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-primary">security</span>
+                <h3 className="font-title-lg text-title-lg text-on-surface font-bold">
+                  Tài khoản &amp; Phân quyền
+                </h3>
+              </div>
+              <div className="flex flex-col gap-2.5 text-body-sm">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+                  <span className="text-on-surface-variant">Vai trò hệ thống</span>
+                  <span className="font-bold text-primary">Bác sĩ</span>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+                  <span className="text-on-surface-variant">Trạng thái công tác</span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-xs">
+                    {currentDoctor.status === 'ACTIVE' ? 'ĐANG HOẠT ĐỘNG' : 'TẠM NGỪNG'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+                  <span className="text-on-surface-variant">Đề xuất đổi lịch</span>
+                  <button
+                    type="button"
+                    onClick={() => navigate('doctor-requests')}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    Xem danh sách
+                  </button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    );
+  }
+
+  if (activeRole === 'STAFF') {
+    return (
+      <div className="flex flex-col gap-space-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+          <div>
+            <span className="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">
+              Thông tin tài khoản nhân viên
+            </span>
+            <h1 className="font-headline-md text-headline-md text-on-surface mt-0.5">
+              Hồ sơ tài khoản &amp; Bộ phận công tác
+            </h1>
+          </div>
+          <div className="px-3.5 py-2 rounded-xl bg-surface-container-lowest shadow-2xs flex items-center gap-2 self-start sm:self-auto">
+            <span className="material-symbols-outlined text-[18px] text-primary">badge</span>
+            <span className="font-body-sm text-on-surface-variant">Mã nhân viên:</span>
+            <span className="font-mono font-bold text-primary">{currentStaff.staffCode}</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+          <div className="lg:col-span-8 flex flex-col gap-space-lg">
+            <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex items-center gap-space-md">
+              <Avatar
+                src={currentStaff.avatarUrl}
+                name={currentStaff.fullName}
+                sizeClass="w-16 h-16"
+                className="ring-4 ring-primary-fixed/60"
+              />
+              <div>
+                <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                  {currentStaff.fullName}
+                </h2>
+                <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  {currentStaff.roleTitle} •{' '}
+                  <span className="font-mono font-semibold text-primary">
+                    {currentStaff.staffCode}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+              <div className="pb-space-sm border-b border-surface-container-low">
+                <h3 className="font-title-lg text-title-lg text-on-surface font-bold">
+                  Thông tin tài khoản điều phối
+                </h3>
+                <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                  Tài khoản vận hành bàn tiếp nhận, điều phối lịch hẹn và quản lý phòng khám.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md">
+                <div className="p-3.5 rounded-lg bg-surface-container-low">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant block">
+                    Tên đăng nhập
+                  </span>
+                  <span className="font-mono font-semibold text-on-surface mt-1 block">
+                    {currentStaff.username}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-lg bg-surface-container-low">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant block">
+                    Mã nhân viên
+                  </span>
+                  <span className="font-mono font-semibold text-on-surface mt-1 block">
+                    {currentStaff.staffCode}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-lg bg-surface-container-low">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant block">
+                    Chức danh
+                  </span>
+                  <span className="font-body-md font-semibold text-on-surface mt-1 block">
+                    {currentStaff.roleTitle}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-lg bg-surface-container-low">
+                  <span className="font-label-sm text-label-sm text-on-surface-variant block">
+                    Bộ phận làm việc
+                  </span>
+                  <span className="font-body-md font-semibold text-on-surface mt-1 block">
+                    {currentStaff.department}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-space-sm border-t border-surface-container-low">
+                <button
+                  type="button"
+                  onClick={() => navigate('reception')}
+                  className="px-space-lg py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg font-semibold shadow-sm transition-colors flex items-center gap-1.5"
+                >
+                  <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                  <span>Về bàn Tiếp nhận người bệnh</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside className="lg:col-span-4 flex flex-col gap-space-lg">
+            <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-primary">security</span>
+                <h3 className="font-title-lg text-title-lg text-on-surface font-bold">
+                  Tài khoản &amp; Phân quyền
+                </h3>
+              </div>
+              <div className="flex flex-col gap-2.5 text-body-sm">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+                  <span className="text-on-surface-variant">Vai trò hệ thống</span>
+                  <span className="font-bold text-primary">Nhân viên điều phối</span>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+                  <span className="text-on-surface-variant">Trạng thái tài khoản</span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-xs">
+                    ĐANG HOẠT ĐỘNG
+                  </span>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+                  <span className="text-on-surface-variant">Thống kê phòng khám</span>
+                  <button
+                    type="button"
+                    onClick={() => navigate('statistics')}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    Xem báo cáo
+                  </button>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    );
+  }
 
   const handleReset = () => {
     setFullName(currentPatient.fullName);
@@ -98,17 +383,17 @@ export const ProfilePage: React.FC = () => {
 
             <div className="flex flex-col gap-1.5">
               <label className="font-label-md text-label-md font-semibold text-on-surface">
-                1. Tên đăng nhập (username)
+                1. Tên đăng nhập
               </label>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">
+                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">
                   person
                 </span>
                 <input
                   type="text"
                   readOnly
                   value={currentPatient.username}
-                  className="w-full h-11 pl-10 pr-3.5 rounded-lg bg-surface-container text-on-surface-variant font-mono font-medium cursor-not-allowed focus:outline-none"
+                  className="w-full h-11 pl-11 pr-3.5 rounded-lg bg-surface-container text-on-surface-variant font-mono font-medium cursor-not-allowed focus:outline-none"
                 />
               </div>
             </div>
@@ -119,14 +404,14 @@ export const ProfilePage: React.FC = () => {
                   2. Họ và tên <span className="text-error">*</span>
                 </label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">
+                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">
                     badge
                   </span>
                   <input
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    className="w-full h-11 pl-10 pr-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full h-11 pl-11 pr-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -136,7 +421,7 @@ export const ProfilePage: React.FC = () => {
                   3. Năm sinh <span className="text-error">*</span>
                 </label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">
+                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">
                     calendar_today
                   </span>
                   <input
@@ -145,7 +430,7 @@ export const ProfilePage: React.FC = () => {
                     max={2025}
                     value={birthYear}
                     onChange={(e) => setBirthYear(e.target.value)}
-                    className="w-full h-11 pl-10 pr-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary tabular-nums"
+                    className="w-full h-11 pl-11 pr-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary tabular-nums"
                   />
                 </div>
               </div>
@@ -157,7 +442,7 @@ export const ProfilePage: React.FC = () => {
                   4. Số điện thoại <span className="text-error">*</span>
                 </label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">
+                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">
                     call
                   </span>
                   <input
@@ -165,7 +450,7 @@ export const ProfilePage: React.FC = () => {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="10 chữ số (VD: 0912345678)"
-                    className="w-full h-11 pl-10 pr-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary tabular-nums"
+                    className="w-full h-11 pl-11 pr-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary tabular-nums"
                   />
                 </div>
               </div>
@@ -175,14 +460,14 @@ export const ProfilePage: React.FC = () => {
                   5. Địa chỉ Email <span className="text-error">*</span>
                 </label>
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-outline">
+                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-outline">
                     mail
                   </span>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full h-11 pl-10 pr-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full h-11 pl-11 pr-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -226,7 +511,7 @@ export const ProfilePage: React.FC = () => {
             <div className="flex flex-col gap-2.5 text-body-sm">
               <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
                 <span className="text-on-surface-variant">Vai trò hệ thống</span>
-                <span className="font-bold text-primary">PATIENT</span>
+                <span className="font-bold text-primary">Bệnh nhân</span>
               </div>
               <div className="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
                 <span className="text-on-surface-variant">Trạng thái hồ sơ</span>

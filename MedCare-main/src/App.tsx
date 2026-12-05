@@ -21,11 +21,8 @@ const AppRouter: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-surface text-on-surface flex items-center justify-center">
-        <div className="flex items-center gap-3 px-5 py-3 rounded-xl bg-surface-container-lowest shadow-sm">
-          <span className="material-symbols-outlined animate-spin text-primary">progress_activity</span>
-          <span className="font-body-md text-on-surface-variant">Đang kết nối dữ liệu MedCare...</span>
-        </div>
+      <div className="min-h-screen flex items-center justify-center bg-surface text-on-surface-variant">
+        Đang tải dữ liệu MedCare…
       </div>
     );
   }
@@ -60,6 +57,8 @@ const AppRouter: React.FC = () => {
       switch (activeRoute) {
         case 'doctor-requests':
           return <DoctorPortalSchedulePage initialTab="requests" />;
+        case 'profile':
+          return <ProfilePage />;
         case 'doctor-schedule':
         default:
           return <DoctorPortalSchedulePage initialTab="schedule" />;
@@ -83,6 +82,8 @@ const AppRouter: React.FC = () => {
         return <SlotManagementPage />;
       case 'specialties-rooms':
         return <SpecialtiesRoomsPage />;
+      case 'profile':
+        return <ProfilePage />;
       default:
         return <ReceptionCheckInPage />;
     }

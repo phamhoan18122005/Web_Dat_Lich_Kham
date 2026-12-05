@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
+import { DateInput } from '../../components/DateInput';
 import { useClinic } from '../../context/ClinicContext';
 import { TODAY_DATE, TOMORROW_DATE } from '../../data/seedData';
-import { getDoctorDayBufferIntervals, isPastDateTime } from '../../services/scheduleRules';
+import { formatDateVN, getDoctorDayBufferIntervals, isPastDateTime } from '../../services/scheduleRules';
 import { Appointment } from '../../types/clinic';
 
 export const BookingPage: React.FC = () => {
@@ -121,7 +122,6 @@ export const BookingPage: React.FC = () => {
           <span className="inline-flex items-center gap-1.5 font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">
             <span className="material-symbols-outlined text-[16px]">calendar_month</span>
             <span>Đặt lịch khám trực tuyến</span>
-            <span className="material-symbols-outlined text-[15px] text-emerald-700">verified</span>
           </span>
           <h1 className="font-headline-md text-headline-md text-on-surface mt-0.5">
             Chọn Chuyên khoa, Bác sĩ &amp; Khung giờ khám
@@ -193,17 +193,16 @@ export const BookingPage: React.FC = () => {
             <span className="w-5 h-5 rounded-full bg-primary text-on-primary text-[11px] font-bold flex items-center justify-center">
               3
             </span>
-            <span>Ngày khám (YYYY-MM-DD)</span>
+            <span>Ngày khám</span>
           </label>
-          <input
-            type="date"
+          <DateInput
             min={TODAY_DATE}
             value={selectedDate}
-            onChange={(e) => {
-              setSelectedDate(e.target.value);
+            onChange={(val) => {
+              setSelectedDate(val);
               setSelectedSlotId('');
             }}
-            className="h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary tabular-nums"
+            className="h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md focus-within:ring-2 focus-within:ring-primary tabular-nums"
           />
         </div>
       </section>
@@ -222,7 +221,7 @@ export const BookingPage: React.FC = () => {
               </span>
             </div>
             <span className="font-body-sm text-body-sm text-on-surface-variant tabular-nums">
-              Ngày khám: <strong className="text-on-surface">{selectedDate}</strong>
+              Ngày khám: <strong className="text-on-surface">{formatDateVN(selectedDate)}</strong>
             </span>
           </div>
 
@@ -306,13 +305,13 @@ export const BookingPage: React.FC = () => {
                     </p>
                     {docSlots.length === 0 ? (
                       <div className="p-3.5 rounded-lg bg-surface-container-low text-body-sm text-on-surface-variant">
-                        Bác sĩ chưa mở khung giờ khám trong ngày {selectedDate}. Hãy thử đổi sang{' '}
+                        Bác sĩ chưa mở khung giờ khám trong ngày {formatDateVN(selectedDate)}. Hãy thử đổi sang{' '}
                         <button
                           type="button"
                           onClick={() => setSelectedDate(TODAY_DATE)}
                           className="text-primary font-semibold hover:underline"
                         >
-                          Hôm nay ({TODAY_DATE})
+                          Hôm nay ({formatDateVN(TODAY_DATE)})
                         </button>{' '}
                         hoặc{' '}
                         <button
@@ -320,7 +319,7 @@ export const BookingPage: React.FC = () => {
                           onClick={() => setSelectedDate(TOMORROW_DATE)}
                           className="text-primary font-semibold hover:underline"
                         >
-                          Ngày mai ({TOMORROW_DATE})
+                          Ngày mai ({formatDateVN(TOMORROW_DATE)})
                         </button>
                         .
                       </div>
@@ -365,7 +364,7 @@ export const BookingPage: React.FC = () => {
                                     </span>
                                   ) : isClosed ? (
                                     <span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant text-[10px] font-bold">
-                                      CLOSED
+                                      Đã đóng
                                     </span>
                                   ) : isPast ? (
                                     <span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant text-[10px] font-bold">
@@ -517,7 +516,7 @@ export const BookingPage: React.FC = () => {
                     Khung giờ đã chọn
                   </span>
                   <span className="font-label-sm font-bold text-primary tabular-nums">
-                    {selectedSlot.date}
+                    {formatDateVN(selectedSlot.date)}
                   </span>
                 </div>
                 <p className="font-title-lg text-title-lg text-on-surface font-bold tabular-nums">

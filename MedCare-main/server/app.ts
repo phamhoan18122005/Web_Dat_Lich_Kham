@@ -46,7 +46,7 @@ export function createApp() {
   app.use('/api', appointmentRouter);
   app.use('/api', rescheduleRouter);
 
-  // Serve Vite production build if present
+  // Serve the frontend build from the same origin as the API.
   const distDir = path.resolve(process.cwd(), 'dist');
   if (fs.existsSync(distDir)) {
     app.use(express.static(distDir));

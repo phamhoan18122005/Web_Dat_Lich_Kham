@@ -1,6 +1,6 @@
 -- ============================================================================
 -- MedCare - Schema bổ sung (Phase 2) trên nền CSDL quanlydatlichkham_thuctheyeu
--- An toàn, không phá vỡ 8 bảng gốc, khóa ngoại, CHECK constraint hay 2 VIEW gốc.
+-- Adds app fields and supporting tables while retaining existing records and constraints.
 -- ============================================================================
 
 USE `quanlydatlichkham_thuctheyeu`;
@@ -21,32 +21,23 @@ CREATE TABLE IF NOT EXISTS `tai_khoan_bac_si` (
   CONSTRAINT `fk_tkbs_taikhoan` FOREIGN KEY (`Mã Tài khoản`) REFERENCES `tài khoản` (`MaTK`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. Metadata mở rộng cho `chuyênkhoa`, `phòng khám`, `bác sĩ`, `khung khám`, `lịch hẹn`
-CREATE TABLE IF NOT EXISTS `chuyenkhoa_meta` (
-  `MaChuyênKhoa` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `icon` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'medical_services',
-  `status` ENUM('ACTIVE', 'INACTIVE') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
-  PRIMARY KEY (`MaChuyênKhoa`),
-  CONSTRAINT `fk_ckmeta_ck` FOREIGN KEY (`MaChuyênKhoa`) REFERENCES `chuyênkhoa` (`MaChuyênKhoa`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+-- Catalog fields now live on their owning base tables. Copy values from legacy metadata rows first.
+ALTER TABLE `chuyênkhoa`
+  ADD COLUMN `icon` varchar(50) NOT NULL DEFAULT 'medical_services',
+  ADD COLUMN `status` ENUM('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE';
+ALTER TABLE `phòng khám`
+  ADD COLUMN `specialtyId` varchar(10) DEFAULT NULL,
+  ADD COLUMN `status` ENUM('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE';
+ALTER TABLE `bác sĩ`
+  ADD COLUMN `title` varchar(100) NOT NULL DEFAULT 'Bác sĩ chuyên khoa',
+  ADD COLUMN `experience` varchar(200) NOT NULL DEFAULT '10 năm kinh nghiệm lâm sàng',
+  ADD COLUMN `avatarUrl` varchar(500) NOT NULL DEFAULT '';
+UPDATE `chuyênkhoa` c JOIN `chuyenkhoa_meta` m ON m.`MaChuyênKhoa`=c.`MaChuyênKhoa` SET c.`icon`=m.`icon`, c.`status`=m.`status`;
+UPDATE `phòng khám` p JOIN `phongkham_meta` m ON m.`MaPK`=p.`MaPK` SET p.`specialtyId`=m.`specialtyId`, p.`status`=m.`status`;
+UPDATE `bác sĩ` b JOIN `bacsi_meta` m ON m.`MaBacsi`=b.`MaBacsi` SET b.`title`=m.`title`, b.`experience`=m.`experience`, b.`avatarUrl`=m.`avatarUrl`;
+DROP TABLE `chuyenkhoa_meta`, `phongkham_meta`, `bacsi_meta`;
 
-CREATE TABLE IF NOT EXISTS `phongkham_meta` (
-  `MaPK` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `specialtyId` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `status` ENUM('ACTIVE', 'INACTIVE') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
-  PRIMARY KEY (`MaPK`),
-  CONSTRAINT `fk_pkmeta_pk` FOREIGN KEY (`MaPK`) REFERENCES `phòng khám` (`MaPK`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `bacsi_meta` (
-  `MaBacsi` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `title` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Bác sĩ chuyên khoa',
-  `experience` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '10 năm kinh nghiệm lâm sàng',
-  `avatarUrl` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-  PRIMARY KEY (`MaBacsi`),
-  CONSTRAINT `fk_bsmeta_bs` FOREIGN KEY (`MaBacsi`) REFERENCES `bác sĩ` (`MaBacsi`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
+-- 3. Extra scheduling metadata stays separate because it tracks slot-specific state.
 CREATE TABLE IF NOT EXISTS `khungkham_meta` (
   `MaKhung` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
   `MãBacsi` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -57,13 +48,12 @@ CREATE TABLE IF NOT EXISTS `khungkham_meta` (
   CONSTRAINT `fk_kkmeta_kk` FOREIGN KEY (`MaKhung`, `MãBacsi`) REFERENCES `khung khám` (`MaKhung`, `MãBacsi`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `lichhen_meta` (
-  `MaLich` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `reason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `cancelReason` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  PRIMARY KEY (`MaLich`),
-  CONSTRAINT `fk_lhmeta_lh` FOREIGN KEY (`MaLich`) REFERENCES `lịch hẹn` (`MaLich`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+ALTER TABLE `lịch hẹn`
+  ADD COLUMN `reason` varchar(500) DEFAULT NULL,
+  ADD COLUMN `cancelReason` varchar(500) DEFAULT NULL;
+UPDATE `lịch hẹn` l JOIN `lichhen_meta` m ON m.`MaLich`=l.`MaLich`
+  SET l.`reason`=m.`reason`, l.`cancelReason`=m.`cancelReason`;
+DROP TABLE `lichhen_meta`;
 
 CREATE TABLE IF NOT EXISTS `lichhen_audit_trail` (
   `id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,

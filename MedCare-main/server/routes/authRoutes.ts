@@ -73,8 +73,11 @@ authRouter.post(
       throw new HttpError(400, 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.');
     }
 
-    const expectedRole: UserRole =
-      role === 'STAFF' || role === 'DOCTOR' || role === 'PATIENT' ? role : 'PATIENT';
+    const expectedRole: UserRole | undefined =
+      role === 'STAFF' || role === 'DOCTOR' || role === 'PATIENT' ? role : undefined;
+    if (role && !expectedRole) {
+      throw new HttpError(400, 'Vai trò đăng nhập không hợp lệ.');
+    }
 
     const pool = getPool();
     let [rows] = await pool.query<RowDataPacket[]>(
@@ -83,7 +86,9 @@ authRouter.post(
     );
 
     if (rows.length === 0 && env.allowDemoLogin) {
-      const alias = DEMO_USERNAME_ALIASES[expectedRole]?.[cleanUser];
+      const alias = Object.values(DEMO_USERNAME_ALIASES)
+        .map((roleAliases) => roleAliases[cleanUser])
+        .find(Boolean);
       if (alias) {
         [rows] = await pool.query<RowDataPacket[]>(
           `SELECT * FROM \`tài khoản\` WHERE LOWER(\`Tên đăng nhập\`) = ? LIMIT 1`,
@@ -95,7 +100,7 @@ authRouter.post(
     if (rows.length === 0) {
       throw new HttpError(
         401,
-        expectedRole === 'PATIENT'
+        !expectedRole || expectedRole === 'PATIENT'
           ? 'Không tìm thấy tài khoản người bệnh (thử nguoidung01 hoặc leminhtuan92).'
           : expectedRole === 'DOCTOR'
             ? 'Không tìm thấy tài khoản bác sĩ (thử bs01 hoặc bs.nguyenvanan).'
@@ -105,7 +110,7 @@ authRouter.post(
 
     const account = rows[0];
     const actualRole = mapDbRoleToAppRole(String(account['Vai trò']));
-    if (role && actualRole !== expectedRole) {
+    if (expectedRole && actualRole !== expectedRole) {
       throw new HttpError(
         403,
         `Tài khoản "${account['Tên đăng nhập']}" thuộc vai trò ${actualRole}, không khớp vai trò ${expectedRole} đã chọn.`

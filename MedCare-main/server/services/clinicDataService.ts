@@ -31,9 +31,8 @@ type Queryable = Pool | PoolConnection;
 
 export async function fetchSpecialties(conn: Queryable = getPool()): Promise<Specialty[]> {
   const [rows] = await conn.query<RowDataPacket[]>(
-    `SELECT c.\`MaChuyênKhoa\`, c.\`Tên chuyên khoa\`, c.\`Mô tả\`, m.icon, m.status
+    `SELECT c.\`MaChuyênKhoa\`, c.\`Tên chuyên khoa\`, c.\`Mô tả\`, c.icon, c.status
      FROM \`chuyênkhoa\` c
-     LEFT JOIN \`chuyenkhoa_meta\` m ON m.\`MaChuyênKhoa\` = c.\`MaChuyênKhoa\`
      ORDER BY c.\`MaChuyênKhoa\` ASC`
   );
   return rows.map(mapSpecialtyRow);
@@ -41,9 +40,8 @@ export async function fetchSpecialties(conn: Queryable = getPool()): Promise<Spe
 
 export async function fetchRooms(conn: Queryable = getPool()): Promise<ClinicRoom[]> {
   const [rows] = await conn.query<RowDataPacket[]>(
-    `SELECT p.\`MaPK\`, p.\`Tên Phòng khám\`, p.\`Vị trí\`, m.specialtyId, m.status
+    `SELECT p.\`MaPK\`, p.\`Tên Phòng khám\`, p.\`Vị trí\`, p.specialtyId, p.status
      FROM \`phòng khám\` p
-     LEFT JOIN \`phongkham_meta\` m ON m.\`MaPK\` = p.\`MaPK\`
      ORDER BY p.\`MaPK\` ASC`
   );
   return rows.map(mapRoomRow);
@@ -52,9 +50,8 @@ export async function fetchRooms(conn: Queryable = getPool()): Promise<ClinicRoo
 export async function fetchDoctors(conn: Queryable = getPool()): Promise<Doctor[]> {
   const [rows] = await conn.query<RowDataPacket[]>(
     `SELECT b.\`MaBacsi\`, b.\`MaChuyenKhoa\`, b.\`MãPK\`, b.\`Họ tên\`, b.\`Năm sinh\`, b.\`Trạng thái làm việc\`,
-            m.title, m.experience, m.avatarUrl
+            b.title, b.experience, b.avatarUrl
      FROM \`bác sĩ\` b
-     LEFT JOIN \`bacsi_meta\` m ON m.\`MaBacsi\` = b.\`MaBacsi\`
      ORDER BY b.\`MaBacsi\` ASC`
   );
   return rows.map(mapDoctorRow);
@@ -116,12 +113,12 @@ export async function fetchAppointments(
             nd.\`Email\` AS patientEmail,
             b.\`MaChuyenKhoa\`,
             b.\`MãPK\`,
-            lm.reason,
-            lm.cancelReason
+            apt.reason,
+            apt.cancelReason
      FROM \`v_chi_tiet_lich_hen\` v
+     JOIN \`lịch hẹn\` apt ON apt.\`MaLich\` = v.\`MaLich\`
      JOIN \`người đặt lịch\` nd ON nd.\`MaND\` = v.\`MãNDL\`
      JOIN \`bác sĩ\` b ON b.\`MaBacsi\` = v.\`MãBacsi\`
-     LEFT JOIN \`lichhen_meta\` lm ON lm.\`MaLich\` = v.\`MaLich\`
      ${whereSql}
      ORDER BY v.\`Ngày đặt\` DESC, v.\`MaLich\` DESC`,
     params

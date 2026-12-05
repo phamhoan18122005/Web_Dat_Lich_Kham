@@ -1,10 +1,10 @@
 import { RowDataPacket } from 'mysql2/promise';
 import { getPool } from '../config/db.js';
 import { env } from '../config/env.js';
+import { mergeBaseMetadata } from './mergeBaseMetadata.js';
 
 /**
- * Đảm bảo các bảng mở rộng (Phase 2) tồn tại trên CSDL `quanlydatlichkham_thuctheyeu`
- * mà không ảnh hưởng tới 8 bảng gốc hay 2 VIEW gốc.
+ * Ensure extension tables exist and merge one-to-one fields into their owning tables.
  */
 export async function ensureExtensionSchema(): Promise<void> {
   const pool = getPool();
@@ -39,31 +39,6 @@ export async function ensureExtensionSchema(): Promise<void> {
       CONSTRAINT \`fk_tkbs_taikhoan\` FOREIGN KEY (\`Mã Tài khoản\`) REFERENCES \`tài khoản\` (\`MaTK\`) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-    CREATE TABLE IF NOT EXISTS \`chuyenkhoa_meta\` (
-      \`MaChuyênKhoa\` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
-      \`icon\` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'medical_services',
-      \`status\` ENUM('ACTIVE', 'INACTIVE') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
-      PRIMARY KEY (\`MaChuyênKhoa\`),
-      CONSTRAINT \`fk_ckmeta_ck\` FOREIGN KEY (\`MaChuyênKhoa\`) REFERENCES \`chuyênkhoa\` (\`MaChuyênKhoa\`) ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-    CREATE TABLE IF NOT EXISTS \`phongkham_meta\` (
-      \`MaPK\` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
-      \`specialtyId\` varchar(10) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-      \`status\` ENUM('ACTIVE', 'INACTIVE') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'ACTIVE',
-      PRIMARY KEY (\`MaPK\`),
-      CONSTRAINT \`fk_pkmeta_pk\` FOREIGN KEY (\`MaPK\`) REFERENCES \`phòng khám\` (\`MaPK\`) ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-    CREATE TABLE IF NOT EXISTS \`bacsi_meta\` (
-      \`MaBacsi\` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
-      \`title\` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Bác sĩ chuyên khoa',
-      \`experience\` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '10 năm kinh nghiệm lâm sàng',
-      \`avatarUrl\` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
-      PRIMARY KEY (\`MaBacsi\`),
-      CONSTRAINT \`fk_bsmeta_bs\` FOREIGN KEY (\`MaBacsi\`) REFERENCES \`bác sĩ\` (\`MaBacsi\`) ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
     CREATE TABLE IF NOT EXISTS \`khungkham_meta\` (
       \`MaKhung\` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
       \`MãBacsi\` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -72,14 +47,6 @@ export async function ensureExtensionSchema(): Promise<void> {
       \`pendingRescheduleRequestId\` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
       PRIMARY KEY (\`MaKhung\`, \`MãBacsi\`),
       CONSTRAINT \`fk_kkmeta_kk\` FOREIGN KEY (\`MaKhung\`, \`MãBacsi\`) REFERENCES \`khung khám\` (\`MaKhung\`, \`MãBacsi\`) ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-    CREATE TABLE IF NOT EXISTS \`lichhen_meta\` (
-      \`MaLich\` varchar(36) COLLATE utf8mb4_unicode_ci NOT NULL,
-      \`reason\` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-      \`cancelReason\` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-      PRIMARY KEY (\`MaLich\`),
-      CONSTRAINT \`fk_lhmeta_lh\` FOREIGN KEY (\`MaLich\`) REFERENCES \`lịch hẹn\` (\`MaLich\`) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
     CREATE TABLE IF NOT EXISTS \`lichhen_audit_trail\` (
@@ -181,4 +148,6 @@ export async function ensureExtensionSchema(): Promise<void> {
     FROM \`bác sĩ\`
     WHERE \`MaBacsi\` REGEXP '^BS[0-9]+$';
   `);
+
+  await mergeBaseMetadata(pool);
 }

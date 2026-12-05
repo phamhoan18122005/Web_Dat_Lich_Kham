@@ -103,10 +103,10 @@ export async function apiRequest<T extends { ok: boolean; error?: string }>(
 }
 
 export const api = {
-  login: (role: UserRole, username: string, password: string) =>
+  login: (username: string, password: string) =>
     apiRequest<{ ok: boolean; token?: string; user?: AuthUser; error?: string }>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ role, username, password }),
+      body: JSON.stringify({ username, password }),
     }),
 
   register: (input: {

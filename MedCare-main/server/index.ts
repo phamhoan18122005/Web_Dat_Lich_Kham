@@ -16,7 +16,8 @@ async function main() {
 
   const app = createApp();
   const server = app.listen(env.port, () => {
-    console.log(`[MedCare API] Server đang chạy tại http://localhost:${env.port}`);
+    console.log(`[MedCare] Đang chạy frontend và API trên cổng ${env.port}.`);
+    console.log(`http://localhost:${env.port}/`);
   });
 
   const shutdown = async () => {
@@ -29,4 +30,7 @@ async function main() {
   process.on('SIGTERM', shutdown);
 }
 
-main();
+main().catch((err) => {
+  console.error('[MedCare] Không thể khởi động ứng dụng:', err);
+  process.exitCode = 1;
+});

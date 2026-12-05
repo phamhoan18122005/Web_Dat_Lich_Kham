@@ -599,10 +599,8 @@ rescheduleRouter.patch(
           [appointmentId]
         );
         await conn.query(
-          `INSERT INTO \`lichhen_meta\` (\`MaLich\`, \`cancelReason\`)
-           VALUES (?, ?)
-           ON DUPLICATE KEY UPDATE \`cancelReason\` = VALUES(\`cancelReason\`)`,
-          [appointmentId, cancelDesc]
+          `UPDATE \`lịch hẹn\` SET \`cancelReason\` = ? WHERE \`MaLich\` = ?`,
+          [cancelDesc, appointmentId]
         );
         await conn.query(
           `INSERT INTO \`lichhen_audit_trail\` (\`id\`, \`MaLich\`, \`timestamp\`, \`actor\`, \`action\`, \`detail\`, \`tone\`)

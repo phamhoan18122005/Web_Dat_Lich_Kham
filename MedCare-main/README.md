@@ -1,55 +1,41 @@
-# MedCare - Hệ thống Quản lý Đặt lịch khám (React + Node.js Express + MySQL)
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
 
-## Yêu cầu môi trường
-- Node.js >= 20
-- MySQL Server 8.0+ (CSDL `quanlydatlichkham_thuctheyeu`)
+# Run and deploy your AI Studio app
 
-## Cài đặt & Khởi chạy
+This contains everything you need to run your app locally.
 
-1. Cài đặt dependencies:
-   ```bash
-   npm install
-   ```
+View your app in AI Studio: https://ai.studio/apps/4b5bd28f-0655-4874-b76b-34f034abd0ef
 
-2. Tạo file `.env` từ `.env.example` và điền thông tin kết nối MySQL của bạn:
-   ```env
-   PORT=4000
-   CORS_ORIGIN=http://localhost:3000
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_USER=root
-   DB_PASSWORD=your_mysql_password
-   DB_NAME=quanlydatlichkham_thuctheyeu
-   JWT_SECRET=your_secret_key
-   ALLOW_DEMO_LOGIN=true
-   ```
+## Run Locally
 
-3. Đồng bộ CSDL MySQL:
-   - Nếu bạn **đã import sẵn** dump `quanlydatlichkham_thuctheyeu`, chạy lệnh mở rộng schema (không làm thay đổi 8 bảng gốc & 2 view gốc):
-     ```bash
-     npm run db:extend
-     ```
-   - Nếu bạn muốn **khởi tạo mới từ đầu** từ `server/sql/schema.sql` + `extend_schema.sql`:
-     ```bash
-     npm run db:fresh
-     ```
+**Prerequisites:**  Node.js
 
-4. Chạy Backend Express và Frontend Vite:
-   - Terminal 1 (Backend Express API tại `http://localhost:4000`):
-     ```bash
-     npm run server:dev
-     ```
-   - Terminal 2 (Frontend Vite tại `http://localhost:3000`, tự proxy `/api` sang `:4000`):
-     ```bash
-     npm run dev
-     ```
 
-## Tài khoản đăng nhập mẫu (Mật khẩu: `123456`)
-- **Người đặt lịch (`PATIENT`)**: `nguoidung01`..`nguoidung20` (hoặc alias `leminhtuan92`)
-- **Nhân viên (`STAFF`)**: `nhanvien01`..`nhanvien20` (hoặc alias `letan.linh`, `admin`)
-- **Bác sĩ (`DOCTOR`)**: `bs01`..`bs20` (hoặc alias `bs.nguyenvanan`, `bs.lananh`)
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
 
-## Kiểm tra
-- Typecheck: `npm run lint`
-- Unit & API tests: `npm run test:server`
-- Build production: `npm run build`
+## Run with the MySQL backend
+
+The clinic screens use the Express API for authentication and persistent clinic data. Configure the database and JWT values in `.env` (see [.env.example](.env.example)). The MySQL database must already contain the clinic schema from `server/sql/schema.sql`.
+
+Apply the additional tables used for notifications, audit history, and reschedule requests:
+
+```sh
+npm run db:extend
+```
+
+Start the API and frontend in separate terminals:
+
+```sh
+npm run server:dev
+npm run dev
+```
+
+The Vite server proxies `/api` to `http://localhost:4000`. Set `API_PROXY_TARGET` if the API runs elsewhere. The API reads `PORT`, `CORS_ORIGIN`, `DB_*`, and `JWT_*` from `.env`.
+
+For a production build, run `npm run build` and then `npm run server:start`; Express serves the generated `dist` files and API from the same origin.

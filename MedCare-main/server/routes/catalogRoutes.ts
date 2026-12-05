@@ -64,10 +64,8 @@ catalogRouter.post(
         ]
       );
       await conn.query(
-        `INSERT INTO \`chuyenkhoa_meta\` (\`MaChuyênKhoa\`, \`icon\`, \`status\`)
-         VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE \`icon\` = VALUES(\`icon\`), \`status\` = VALUES(\`status\`)`,
-        [cleanCode, icon || 'medical_services', status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE']
+        `UPDATE \`chuyênkhoa\` SET \`icon\` = ?, \`status\` = ? WHERE \`MaChuyênKhoa\` = ?`,
+        [icon || 'medical_services', status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE', cleanCode]
       );
     });
 
@@ -107,10 +105,8 @@ catalogRouter.put(
         [cleanName, String(description || '').trim(), id]
       );
       await conn.query(
-        `INSERT INTO \`chuyenkhoa_meta\` (\`MaChuyênKhoa\`, \`icon\`, \`status\`)
-         VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE \`icon\` = VALUES(\`icon\`), \`status\` = VALUES(\`status\`)`,
-        [id, icon || 'medical_services', status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE']
+        `UPDATE \`chuyênkhoa\` SET \`icon\` = ?, \`status\` = ? WHERE \`MaChuyênKhoa\` = ?`,
+        [icon || 'medical_services', status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE', id]
       );
     });
 
@@ -128,9 +124,8 @@ catalogRouter.patch(
     const pool = getPool();
 
     const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT c.\`MaChuyênKhoa\`, COALESCE(m.\`status\`, 'ACTIVE') AS status
+      `SELECT c.\`MaChuyênKhoa\`, c.\`status\` AS status
        FROM \`chuyênkhoa\` c
-       LEFT JOIN \`chuyenkhoa_meta\` m ON m.\`MaChuyênKhoa\` = c.\`MaChuyênKhoa\`
        WHERE c.\`MaChuyênKhoa\` = ?`,
       [id]
     );
@@ -139,12 +134,7 @@ catalogRouter.patch(
     }
     const nextStatus = rows[0].status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
 
-    await pool.query(
-      `INSERT INTO \`chuyenkhoa_meta\` (\`MaChuyênKhoa\`, \`status\`)
-       VALUES (?, ?)
-       ON DUPLICATE KEY UPDATE \`status\` = VALUES(\`status\`)`,
-      [id, nextStatus]
-    );
+    await pool.query(`UPDATE \`chuyênkhoa\` SET \`status\` = ? WHERE \`MaChuyênKhoa\` = ?`, [nextStatus, id]);
 
     const specialties = await fetchSpecialties(pool);
     res.json({ ok: true, status: nextStatus, specialties });
@@ -197,10 +187,8 @@ catalogRouter.post(
         [cleanCode, cleanName, String(location || '').trim() || 'Tầng 1 • Khu Khám bệnh']
       );
       await conn.query(
-        `INSERT INTO \`phongkham_meta\` (\`MaPK\`, \`specialtyId\`, \`status\`)
-         VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE \`specialtyId\` = VALUES(\`specialtyId\`), \`status\` = VALUES(\`status\`)`,
-        [cleanCode, specialtyId || null, status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE']
+        `UPDATE \`phòng khám\` SET \`specialtyId\` = ?, \`status\` = ? WHERE \`MaPK\` = ?`,
+        [specialtyId || null, status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE', cleanCode]
       );
     });
 
@@ -240,10 +228,8 @@ catalogRouter.put(
         [cleanName, String(location || '').trim() || 'Tầng 1', id]
       );
       await conn.query(
-        `INSERT INTO \`phongkham_meta\` (\`MaPK\`, \`specialtyId\`, \`status\`)
-         VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE \`specialtyId\` = VALUES(\`specialtyId\`), \`status\` = VALUES(\`status\`)`,
-        [id, specialtyId || null, status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE']
+        `UPDATE \`phòng khám\` SET \`specialtyId\` = ?, \`status\` = ? WHERE \`MaPK\` = ?`,
+        [specialtyId || null, status === 'INACTIVE' ? 'INACTIVE' : 'ACTIVE', id]
       );
     });
 
@@ -261,9 +247,8 @@ catalogRouter.patch(
     const pool = getPool();
 
     const [rows] = await pool.query<RowDataPacket[]>(
-      `SELECT p.\`MaPK\`, COALESCE(m.\`status\`, 'ACTIVE') AS status
+      `SELECT p.\`MaPK\`, p.\`status\` AS status
        FROM \`phòng khám\` p
-       LEFT JOIN \`phongkham_meta\` m ON m.\`MaPK\` = p.\`MaPK\`
        WHERE p.\`MaPK\` = ?`,
       [id]
     );
@@ -272,12 +257,7 @@ catalogRouter.patch(
     }
     const nextStatus = rows[0].status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
 
-    await pool.query(
-      `INSERT INTO \`phongkham_meta\` (\`MaPK\`, \`status\`)
-       VALUES (?, ?)
-       ON DUPLICATE KEY UPDATE \`status\` = VALUES(\`status\`)`,
-      [id, nextStatus]
-    );
+    await pool.query(`UPDATE \`phòng khám\` SET \`status\` = ? WHERE \`MaPK\` = ?`, [nextStatus, id]);
 
     const rooms = await fetchRooms(pool);
     res.json({ ok: true, status: nextStatus, rooms });
@@ -354,15 +334,10 @@ catalogRouter.post(
       );
 
       await conn.query(
-        `INSERT INTO \`bacsi_meta\` (\`MaBacsi\`, \`title\`, \`experience\`, \`avatarUrl\`)
-         VALUES (?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE \`title\` = VALUES(\`title\`), \`experience\` = VALUES(\`experience\`), \`avatarUrl\` = VALUES(\`avatarUrl\`)`,
-        [
-          cleanCode,
-          String(title || '').trim() || 'Bác sĩ điều trị',
+        `UPDATE \`bác sĩ\` SET \`title\` = ?, \`experience\` = ?, \`avatarUrl\` = ? WHERE \`MaBacsi\` = ?`,
+        [String(title || '').trim() || 'Bác sĩ điều trị',
           String(experience || '').trim() || '10 năm kinh nghiệm',
-          String(avatarUrl || '').trim(),
-        ]
+          String(avatarUrl || '').trim(), cleanCode]
       );
 
       // Tạo tài khoản đăng nhập cho bác sĩ mới
@@ -445,15 +420,10 @@ catalogRouter.put(
       );
 
       await conn.query(
-        `INSERT INTO \`bacsi_meta\` (\`MaBacsi\`, \`title\`, \`experience\`, \`avatarUrl\`)
-         VALUES (?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE \`title\` = VALUES(\`title\`), \`experience\` = VALUES(\`experience\`), \`avatarUrl\` = VALUES(\`avatarUrl\`)`,
-        [
-          id,
-          String(title || '').trim() || 'Bác sĩ điều trị',
+        `UPDATE \`bác sĩ\` SET \`title\` = ?, \`experience\` = ?, \`avatarUrl\` = ? WHERE \`MaBacsi\` = ?`,
+        [String(title || '').trim() || 'Bác sĩ điều trị',
           String(experience || '').trim() || '10 năm kinh nghiệm',
-          String(avatarUrl || '').trim(),
-        ]
+          String(avatarUrl || '').trim(), id]
       );
     });
 

@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
+import { DateInput } from '../../components/DateInput';
 import { useClinic } from '../../context/ClinicContext';
-import { getMonthDateRange, MAX_SLOT_CAPACITY } from '../../services/scheduleRules';
+import { formatDateVN, getMonthDateRange, MAX_SLOT_CAPACITY } from '../../services/scheduleRules';
 
 export const StatisticsReportPage: React.FC = () => {
   const { appointments, doctors, slots, updateSlot, navigate } = useClinic();
@@ -112,10 +113,10 @@ export const StatisticsReportPage: React.FC = () => {
       <section className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
           <div>
-            <span className="font-label-sm text-label-sm uppercase tracking-wider text-primary font-semibold">
-              01 / Thống kê vận hành
+            <span className="font-label-sm text-primary uppercase tracking-wider font-semibold">
+              Thống kê vận hành
             </span>
-            <h1 className="font-headline-md text-headline-md text-on-surface mt-0.5">
+            <h1 className="font-headline-md text-headline-md text-on-surface mt-1">
               Bảng điều khiển Thống kê &amp; Báo cáo
             </h1>
           </div>
@@ -147,20 +148,18 @@ export const StatisticsReportPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm pt-2 border-t border-surface-container-low">
           <div className="flex flex-col gap-1">
             <label className="font-label-sm text-on-surface-variant">Từ ngày</label>
-            <input
-              type="date"
+            <DateInput
               value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
+              onChange={(val) => setFromDate(val)}
+              className="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm tabular-nums focus-within:ring-2 focus-within:ring-primary"
             />
           </div>
           <div className="flex flex-col gap-1">
             <label className="font-label-sm text-on-surface-variant">Đến ngày</label>
-            <input
-              type="date"
+            <DateInput
               value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              className="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-primary"
+              onChange={(val) => setToDate(val)}
+              className="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm tabular-nums focus-within:ring-2 focus-within:ring-primary"
             />
           </div>
           <div className="flex flex-col gap-1">
@@ -199,7 +198,7 @@ export const StatisticsReportPage: React.FC = () => {
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
         <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between">
-            <span className="font-label-md text-on-surface-variant">Tổng lượt đặt (BOOKED)</span>
+            <span className="font-label-md text-on-surface-variant">Tổng lượt đặt</span>
             <span className="w-9 h-9 rounded-lg bg-primary-fixed/40 text-primary flex items-center justify-center">
               <span className="material-symbols-outlined text-[20px]">calendar_month</span>
             </span>
@@ -215,7 +214,7 @@ export const StatisticsReportPage: React.FC = () => {
 
         <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between">
-            <span className="font-label-md text-on-surface-variant">Tổng lượt đã đến (ARRIVED)</span>
+            <span className="font-label-md text-on-surface-variant">Tổng lượt đã đến</span>
             <span className="w-9 h-9 rounded-lg bg-secondary-fixed/50 text-secondary flex items-center justify-center">
               <span className="material-symbols-outlined text-[20px]">how_to_reg</span>
             </span>
@@ -232,7 +231,7 @@ export const StatisticsReportPage: React.FC = () => {
         <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between">
             <span className="font-label-md text-on-surface-variant">
-              Tổng lượt hoàn thành (COMPLETED)
+              Tổng lượt hoàn thành
             </span>
             <span className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
               <span
@@ -254,7 +253,7 @@ export const StatisticsReportPage: React.FC = () => {
 
         <div className="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col justify-between gap-2">
           <div className="flex items-center justify-between">
-            <span className="font-label-md text-on-surface-variant">Tổng lượt hủy (CANCELLED)</span>
+            <span className="font-label-md text-on-surface-variant">Tổng lượt hủy</span>
             <span className="w-9 h-9 rounded-lg bg-error-container text-error flex items-center justify-center">
               <span className="material-symbols-outlined text-[20px]">event_busy</span>
             </span>
@@ -275,10 +274,10 @@ export const StatisticsReportPage: React.FC = () => {
         <section className="lg:col-span-7 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
             <div>
-              <span className="font-label-sm uppercase tracking-wider text-primary font-semibold">
-                02 / Biểu đồ phân tích
+              <span className="font-label-sm text-primary uppercase tracking-wider font-semibold">
+                Biểu đồ phân tích
               </span>
-              <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+              <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5">
                 Thống kê lượt khám theo trạng thái
               </h2>
             </div>
@@ -375,11 +374,11 @@ export const StatisticsReportPage: React.FC = () => {
         {/* Right 5 Cols: Full Slots Dispatch Alert */}
         <section className="lg:col-span-5 bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
           <div>
-            <span className="font-label-sm uppercase tracking-wider text-tertiary font-semibold">
-              03 / Cảnh báo điều phối
+            <span className="font-label-sm text-tertiary uppercase tracking-wider font-semibold">
+              Cảnh báo điều phối
             </span>
-            <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold">
-              Khung giờ đã đầy (Full Slots)
+            <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold mt-0.5">
+              Khung giờ đã đầy
             </h2>
           </div>
 
@@ -407,7 +406,7 @@ export const StatisticsReportPage: React.FC = () => {
                           {doc?.fullName}
                         </p>
                         <p className="font-body-sm text-on-surface-variant tabular-nums">
-                          {slot.startTime} - {slot.endTime} • {slot.date} •{' '}
+                          {slot.startTime} - {slot.endTime} • {formatDateVN(slot.date)} •{' '}
                           <strong className="text-on-surface">
                             {slot.bookedCount}/{slot.capacity} lượt
                           </strong>

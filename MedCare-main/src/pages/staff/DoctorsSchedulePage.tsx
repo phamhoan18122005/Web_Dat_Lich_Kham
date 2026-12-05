@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
+import { DateInput } from '../../components/DateInput';
 import { useClinic } from '../../context/ClinicContext';
 import { TODAY_DATE } from '../../data/seedData';
 import {
   addMinutesToTime,
   DEFAULT_SLOT_CAPACITY,
   FIXED_SLOT_DURATION_MINUTES,
+  formatDateVN,
   MAX_SLOT_CAPACITY,
 } from '../../services/scheduleRules';
 import { ActiveStatus, Doctor } from '../../types/clinic';
@@ -135,10 +137,6 @@ export const DoctorsSchedulePage: React.FC = () => {
               Quản lý Bác sĩ &amp; Lập lịch làm việc
             </h1>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 font-label-md font-semibold self-start lg:self-auto">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-            <span>Tự động rà soát trùng lịch: Đang bật</span>
-          </div>
         </div>
 
         {conflictCount > 0 && (
@@ -267,8 +265,8 @@ export const DoctorsSchedulePage: React.FC = () => {
                 className="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm"
               >
                 <option value="ALL">Tất cả trạng thái</option>
-                <option value="ACTIVE">ACTIVE (Đang làm việc)</option>
-                <option value="INACTIVE">INACTIVE (Tạm nghỉ)</option>
+                <option value="ACTIVE">Đang làm việc</option>
+                <option value="INACTIVE">Tạm nghỉ</option>
               </select>
             </div>
 
@@ -344,11 +342,11 @@ export const DoctorsSchedulePage: React.FC = () => {
                         <td className="py-3.5 px-space-md">
                           {doc.status === 'ACTIVE' ? (
                             <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-label-sm font-bold">
-                              ACTIVE
+                              Đang làm việc
                             </span>
                           ) : (
                             <span className="px-2.5 py-1 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm font-bold">
-                              INACTIVE
+                              Tạm nghỉ
                             </span>
                           )}
                         </td>
@@ -381,9 +379,6 @@ export const DoctorsSchedulePage: React.FC = () => {
               <h2 className="font-title-lg text-title-lg text-on-surface font-bold">
                 Tạo khung giờ làm việc mới
               </h2>
-              <p className="font-body-sm text-on-surface-variant mt-0.5">
-                Chuẩn 30 phút/khung • Tối đa {MAX_SLOT_CAPACITY} bệnh nhân • Tự kiểm tra trùng giờ, thời gian đệm 15 phút &amp; thời điểm quá khứ.
-              </p>
             </div>
 
             <div className="flex flex-col gap-1">
@@ -413,12 +408,11 @@ export const DoctorsSchedulePage: React.FC = () => {
                 <label className="font-label-md font-semibold text-on-surface">
                   Ngày làm việc
                 </label>
-                <input
-                  type="date"
+                <DateInput
                   min={TODAY_DATE}
                   value={slotDate}
-                  onChange={(e) => {
-                    setSlotDate(e.target.value);
+                  onChange={(val) => {
+                    setSlotDate(val);
                     setSlotError('');
                   }}
                   className="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md tabular-nums"
@@ -494,13 +488,6 @@ export const DoctorsSchedulePage: React.FC = () => {
               <h2 className="font-title-lg text-title-lg text-on-surface font-bold">
                 Danh sách khung giờ đã tạo ({slots.length})
               </h2>
-              <button
-                type="button"
-                onClick={() => navigate('slot-management')}
-                className="text-primary font-label-md font-semibold hover:underline"
-              >
-                Mở ma trận quản lý chi tiết →
-              </button>
             </div>
 
             <div className="flex flex-col gap-space-sm max-h-[520px] overflow-y-auto pr-1">
@@ -528,7 +515,7 @@ export const DoctorsSchedulePage: React.FC = () => {
                           {slot.startTime} - {slot.endTime}
                         </span>
                         <span className="text-body-sm text-on-surface-variant tabular-nums">
-                          {slot.date}
+                          {formatDateVN(slot.date)}
                         </span>
                         <span className="px-2 py-0.5 rounded bg-surface-container text-primary font-mono text-xs font-bold">
                           {room?.code}
@@ -679,8 +666,8 @@ export const DoctorsSchedulePage: React.FC = () => {
                   onChange={(e) => setDocStatus(e.target.value as ActiveStatus)}
                   className="h-9 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-semibold"
                 >
-                  <option value="ACTIVE">ACTIVE</option>
-                  <option value="INACTIVE">INACTIVE</option>
+                  <option value="ACTIVE">Đang làm việc</option>
+                  <option value="INACTIVE">Tạm nghỉ</option>
                 </select>
               </div>
 

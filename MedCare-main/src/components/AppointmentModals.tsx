@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useClinic } from '../context/ClinicContext';
-import { isSlotAvailableForBooking } from '../services/scheduleRules';
+import { formatDateVN, isSlotAvailableForBooking } from '../services/scheduleRules';
 import { Appointment } from '../types/clinic';
 
 interface RescheduleModalProps {
@@ -58,7 +58,7 @@ export const RescheduleModal: React.FC<RescheduleModalProps> = ({
               Mã lịch hẹn: {appointment.code}
             </h3>
             <p className="font-body-sm text-body-sm text-on-surface-variant">
-              {doctor?.fullName || 'Bác sĩ phụ trách'} • Ngày {appointment.date}
+              {doctor?.fullName || 'Bác sĩ phụ trách'} • Ngày {formatDateVN(appointment.date)}
             </p>
           </div>
           <button
@@ -87,7 +87,7 @@ export const RescheduleModal: React.FC<RescheduleModalProps> = ({
               Khung giờ còn chỗ trống:
             </p>
             <span className="font-label-sm text-label-sm text-primary bg-primary-fixed px-space-sm py-space-xs rounded-full font-medium">
-              Chỉ hiển thị slot khả dụng
+              Chỉ hiển thị khung giờ khả dụng
             </span>
           </div>
 
@@ -130,7 +130,7 @@ export const RescheduleModal: React.FC<RescheduleModalProps> = ({
                             : 'text-emerald-700'
                       }`}
                     >
-                      {isCurrent ? 'Hiện tại' : `${slot.date} • Còn ${remaining}`}
+                      {isCurrent ? 'Hiện tại' : `${formatDateVN(slot.date)} • Còn ${remaining}`}
                     </div>
                   </button>
                 );
@@ -223,7 +223,7 @@ export const CancelAppointmentModal: React.FC<CancelModalProps> = ({
         <p className="font-body-md text-body-md text-on-surface-variant">
           Bạn có chắc chắn muốn hủy lịch hẹn <strong>{appointment.code}</strong> với{' '}
           <strong>{doctor?.fullName}</strong> ({appointment.startTime} - {appointment.endTime},{' '}
-          {appointment.date})? Chỗ khám sẽ được mở lại cho người bệnh khác.
+          {formatDateVN(appointment.date)})? Chỗ khám sẽ được mở lại cho người bệnh khác.
         </p>
 
         <div className="flex flex-col gap-space-xs">

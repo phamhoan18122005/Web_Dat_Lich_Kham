@@ -127,7 +127,7 @@ interface ClinicContextValue {
   toasts: ToastMessage[];
   conflictingSlotIds: Set<string>;
   navigate: (route: AppRoute, appointmentId?: string) => void;
-  login: (role: UserRole, username: string, password: string) => Promise<ActionResult>;
+  login: (username: string, password: string) => Promise<ActionResult>;
   registerPatient: (input: {
     fullName: string;
     birthYear: number;
@@ -379,8 +379,8 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }));
   };
 
-  const login: ClinicContextValue['login'] = async (role, username, password) => {
-    const res = await api.login(role, username, password);
+  const login: ClinicContextValue['login'] = async (username, password) => {
+    const res = await api.login(username, password);
     if (!res.ok || !res.token || !res.user) {
       return { ok: false, error: res.error || 'Đăng nhập thất bại.' };
     }

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
+import { DateInput } from '../../components/DateInput';
 import { useClinic } from '../../context/ClinicContext';
 import { TODAY_DATE, TOMORROW_DATE } from '../../data/seedData';
 import {
@@ -7,6 +8,7 @@ import {
   DEFAULT_BUFFER_MINUTES,
   findDoctorBufferViolation,
   findDoctorOverlapSlot,
+  formatDateVN,
   getDoctorDayBufferIntervals,
   isPastDateTime,
 } from '../../services/scheduleRules';
@@ -25,21 +27,21 @@ function renderReqBadge(status: RescheduleRequestStatus) {
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm font-bold">
           <span className="material-symbols-outlined text-[14px]">hourglass_top</span>
-          PENDING • Chờ nhân viên liên hệ BN
+          Chờ nhân viên liên hệ bệnh nhân
         </span>
       );
     case 'COMPLETED':
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 font-label-sm font-bold">
           <span className="material-symbols-outlined text-[14px]">check_circle</span>
-          COMPLETED • Đã hoàn tất
+          Đã hoàn tất
         </span>
       );
     case 'REJECTED':
       return (
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label-sm font-bold">
           <span className="material-symbols-outlined text-[14px]">cancel</span>
-          REJECTED • Đã từ chối
+          Đã từ chối
         </span>
       );
   }
@@ -147,7 +149,7 @@ export const DoctorPortalSchedulePage: React.FC<{
     if (overlap) {
       return {
         ok: false,
-        error: `Trùng giờ với khung khám ${overlap.startTime} - ${overlap.endTime} của bạn trong ngày ${proposedDate}.`,
+        error: `Trùng giờ với khung khám ${overlap.startTime} - ${overlap.endTime} của bạn trong ngày ${formatDateVN(proposedDate)}.`,
       };
     }
     const bufferViolation = findDoctorBufferViolation(
@@ -230,10 +232,6 @@ export const DoctorPortalSchedulePage: React.FC<{
               <span className="px-2.5 py-0.5 rounded bg-surface-container text-primary font-mono text-label-md font-bold">
                 {currentDoctor.code}
               </span>
-              <span className="font-label-sm uppercase tracking-wider text-emerald-700 font-bold inline-flex items-center gap-1">
-                <span className="material-symbols-outlined text-[15px]">verified_user</span>
-                Không gian làm việc riêng của Bác sĩ
-              </span>
             </div>
             <h1 className="font-headline-md text-headline-md text-on-surface mt-1">
               {currentDoctor.fullName}
@@ -260,7 +258,7 @@ export const DoctorPortalSchedulePage: React.FC<{
             </span>
           </div>
           <div className="px-4 py-2.5 rounded-xl bg-tertiary-fixed/40">
-            <span className="font-label-sm text-on-tertiary-fixed block">Đề xuất PENDING</span>
+            <span className="font-label-sm text-on-tertiary-fixed block">Đề xuất chờ xử lý</span>
             <span className="font-headline-sm text-tertiary font-bold tabular-nums">
               {myStats.pendingReqs}
             </span>
@@ -268,16 +266,16 @@ export const DoctorPortalSchedulePage: React.FC<{
         </div>
       </section>
 
-      {/* Policy Notice + Tab Switcher */}
-      <section className="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
-        <div className="inline-flex p-1 rounded-xl bg-surface-container-low self-start">
+      {/* Tab Switcher */}
+      <section>
+        <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 p-1.5 rounded-xl bg-surface-container-low">
           <button
             type="button"
             onClick={() => setActiveTab('schedule')}
-            className={`px-space-md py-2 rounded-lg font-label-lg transition-all flex items-center gap-1.5 ${
+            className={`w-full px-space-lg py-2.5 rounded-lg font-label-lg whitespace-nowrap transition-all flex items-center justify-center gap-2 ${
               activeTab === 'schedule'
                 ? 'bg-primary text-on-primary font-semibold shadow-2xs'
-                : 'text-on-surface-variant hover:text-on-surface'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60'
             }`}
           >
             <span className="material-symbols-outlined text-[18px]">calendar_month</span>
@@ -286,24 +284,15 @@ export const DoctorPortalSchedulePage: React.FC<{
           <button
             type="button"
             onClick={() => setActiveTab('requests')}
-            className={`px-space-md py-2 rounded-lg font-label-lg transition-all flex items-center gap-1.5 ${
+            className={`w-full px-space-lg py-2.5 rounded-lg font-label-lg whitespace-nowrap transition-all flex items-center justify-center gap-2 ${
               activeTab === 'requests'
                 ? 'bg-primary text-on-primary font-semibold shadow-2xs'
-                : 'text-on-surface-variant hover:text-on-surface'
+                : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container/60'
             }`}
           >
             <span className="material-symbols-outlined text-[18px]">published_with_changes</span>
             <span>Yêu cầu đổi lịch ({myRequests.length})</span>
           </button>
-        </div>
-
-        <div className="p-3 rounded-xl bg-primary-fixed/25 text-on-primary-fixed font-body-sm flex items-center gap-2">
-          <span className="material-symbols-outlined text-[18px] text-primary shrink-0">
-            shield
-          </span>
-          <span>
-            Khi đề xuất đổi lịch, lịch đã đặt của bệnh nhân được <strong>giữ nguyên</strong> và khung cũ sẽ <strong>tạm ngừng nhận mới</strong> để Nhân viên liên hệ xác nhận.
-          </span>
         </div>
       </section>
 
@@ -312,34 +301,11 @@ export const DoctorPortalSchedulePage: React.FC<{
           {/* Filters */}
           <section className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
             <div className="flex items-center gap-2 flex-wrap">
-              <input
-                type="date"
+              <DateInput
                 value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value)}
-                className="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm tabular-nums"
+                onChange={(val) => setDateFilter(val)}
+                className="h-10 min-w-[165px] px-3 rounded-lg bg-surface-container-low text-on-surface font-body-sm tabular-nums"
               />
-              <button
-                type="button"
-                onClick={() => setDateFilter(TODAY_DATE)}
-                className={`px-3 py-2 rounded-lg font-label-md font-semibold ${
-                  dateFilter === TODAY_DATE
-                    ? 'bg-primary text-on-primary'
-                    : 'bg-surface-container-low text-on-surface-variant'
-                }`}
-              >
-                Hôm nay ({TODAY_DATE})
-              </button>
-              <button
-                type="button"
-                onClick={() => setDateFilter(TOMORROW_DATE)}
-                className={`px-3 py-2 rounded-lg font-label-md font-semibold ${
-                  dateFilter === TOMORROW_DATE
-                    ? 'bg-primary text-on-primary'
-                    : 'bg-surface-container-low text-on-surface-variant'
-                }`}
-              >
-                Ngày mai ({TOMORROW_DATE})
-              </button>
               {dateFilter && (
                 <button
                   type="button"
@@ -404,7 +370,7 @@ export const DoctorPortalSchedulePage: React.FC<{
                           calendar_today
                         </span>
                         <h2 className="font-title-lg text-on-surface font-bold tabular-nums">
-                          Ngày {dateStr}
+                          Ngày {formatDateVN(dateStr)}
                         </h2>
                         {dateStr === TODAY_DATE && (
                           <span className="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm font-bold">
@@ -466,7 +432,7 @@ export const DoctorPortalSchedulePage: React.FC<{
                                       <span className="material-symbols-outlined text-[14px]">
                                         pause_circle
                                       </span>
-                                      Tạm ngừng nhận mới ({pendingReq?.code || 'PENDING'})
+                                      Tạm ngừng nhận mới ({pendingReq?.code || 'Chờ xử lý'})
                                     </span>
                                   ) : slot.status === 'CLOSED' ? (
                                     <span className="px-2.5 py-0.5 rounded-full bg-surface-container-highest text-on-surface-variant font-label-sm font-bold">
@@ -597,7 +563,7 @@ export const DoctorPortalSchedulePage: React.FC<{
                       {req.code}
                     </span>
                     <span className="font-body-sm text-on-surface-variant tabular-nums">
-                      Gửi lúc {req.createdAt}
+                      Gửi lúc {formatDateVN(req.createdAt)}
                     </span>
                   </div>
                   {renderReqBadge(req.status)}
@@ -609,7 +575,7 @@ export const DoctorPortalSchedulePage: React.FC<{
                       Khung hiện tại (Khung cũ)
                     </span>
                     <p className="font-title-md font-bold text-on-surface tabular-nums mt-1">
-                      {req.oldStartTime} - {req.oldEndTime} • Ngày {req.oldDate}
+                      {req.oldStartTime} - {req.oldEndTime} • Ngày {formatDateVN(req.oldDate)}
                     </p>
                     <p className="font-body-sm text-on-surface-variant mt-0.5">
                       Phòng {rooms.find((r) => r.id === req.roomId)?.code} •{' '}
@@ -621,7 +587,7 @@ export const DoctorPortalSchedulePage: React.FC<{
                       Thời gian đề xuất mới
                     </span>
                     <p className="font-title-md font-bold text-primary tabular-nums mt-1">
-                      {req.proposedStartTime} - {req.proposedEndTime} • Ngày {req.proposedDate}
+                      {req.proposedStartTime} - {req.proposedEndTime} • Ngày {formatDateVN(req.proposedDate)}
                     </p>
                     <p className="font-body-sm text-on-surface mt-0.5">
                       Lý do: {req.reason}
@@ -656,7 +622,9 @@ export const DoctorPortalSchedulePage: React.FC<{
                               {p.appointmentCode} • {p.patientName}
                             </p>
                             <p className="text-xs text-on-surface-variant truncate">
-                              {p.resolvedSlotSummary || 'Đang chờ nhân viên liên hệ'}
+                              {p.resolvedSlotSummary
+                                ? formatDateVN(p.resolvedSlotSummary)
+                                : 'Đang chờ nhân viên liên hệ'}
                             </p>
                           </div>
                           <span
@@ -681,26 +649,6 @@ export const DoctorPortalSchedulePage: React.FC<{
                     </div>
                   </div>
                 )}
-
-                <div className="pt-2 border-t border-surface-container-low">
-                  <span className="font-label-sm uppercase text-on-surface-variant font-semibold block mb-2">
-                    Lịch sử xử lý yêu cầu
-                  </span>
-                  <div className="flex flex-col gap-1.5">
-                    {req.history.map((h) => (
-                      <div key={h.id} className="text-body-sm flex items-start gap-2">
-                        <span className="font-mono text-xs text-outline tabular-nums shrink-0 mt-0.5">
-                          {h.timestamp}
-                        </span>
-                        <div>
-                          <strong className="text-on-surface">{h.action}</strong>{' '}
-                          <span className="text-on-surface-variant">({h.actorName}):</span>{' '}
-                          <span className="text-on-surface-variant">{h.detail}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </article>
             ))
           )}
@@ -737,7 +685,7 @@ export const DoctorPortalSchedulePage: React.FC<{
                   1. Khung khám hiện tại
                 </span>
                 <p className="font-title-md font-bold text-on-surface tabular-nums mt-1">
-                  {proposeSlot.startTime} - {proposeSlot.endTime} • Ngày {proposeSlot.date}
+                  {proposeSlot.startTime} - {proposeSlot.endTime} • Ngày {formatDateVN(proposeSlot.date)}
                 </p>
                 <p className="font-body-sm text-on-surface-variant mt-0.5">
                   Phòng {rooms.find((r) => r.id === proposeSlot.roomId)?.code} • Đang có{' '}
@@ -750,7 +698,7 @@ export const DoctorPortalSchedulePage: React.FC<{
                   info
                 </span>
                 <span>
-                  Hệ thống <strong>không tự động dời lịch</strong> của bệnh nhân. Khi bạn gửi yêu cầu (PENDING), khung cũ sẽ tạm ngừng nhận khách mới để Nhân viên liên hệ từng bệnh nhân.
+                  Hệ thống <strong>không tự động dời lịch</strong> của bệnh nhân. Khi bạn gửi yêu cầu, khung cũ sẽ tạm ngừng nhận khách mới để Nhân viên liên hệ từng bệnh nhân.
                 </span>
               </div>
 
@@ -760,16 +708,15 @@ export const DoctorPortalSchedulePage: React.FC<{
                   <label className="font-label-md font-semibold text-on-surface">
                     2. Ngày đề xuất *
                   </label>
-                  <input
-                    type="date"
+                  <DateInput
                     min={TODAY_DATE}
                     disabled={confirmStep}
                     value={proposedDate}
-                    onChange={(e) => {
-                      setProposedDate(e.target.value);
+                    onChange={(val) => {
+                      setProposedDate(val);
                       setFormError('');
                     }}
-                    className="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface tabular-nums disabled:opacity-60"
+                    className="h-10 px-3 rounded-lg bg-surface-container-low text-on-surface tabular-nums"
                   />
                 </div>
                 <div className="flex flex-col gap-1">
@@ -856,7 +803,7 @@ export const DoctorPortalSchedulePage: React.FC<{
                   <div>
                     <p className="font-bold">Xác nhận gửi đề xuất đổi lịch?</p>
                     <p className="mt-0.5">
-                      Khung <strong>{proposeSlot.startTime}-{proposeSlot.endTime} ({proposeSlot.date})</strong> sẽ tạm ngừng nhận mới và chuyển sang <strong>{proposedStart}-{proposedEnd} ({proposedDate})</strong> khi Nhân viên hoàn tất liên hệ {proposeSlot.bookedCount} bệnh nhân.
+                      Khung <strong>{proposeSlot.startTime}-{proposeSlot.endTime} ({formatDateVN(proposeSlot.date)})</strong> sẽ tạm ngừng nhận mới và chuyển sang <strong>{proposedStart}-{proposedEnd} ({formatDateVN(proposedDate)})</strong> khi Nhân viên hoàn tất liên hệ {proposeSlot.bookedCount} bệnh nhân.
                     </p>
                   </div>
                 </div>
@@ -878,7 +825,7 @@ export const DoctorPortalSchedulePage: React.FC<{
                     className="px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-label-lg font-semibold flex items-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-[18px]">send</span>
-                    <span>Xác nhận gửi yêu cầu (PENDING)</span>
+                    <span>Xác nhận gửi yêu cầu</span>
                   </button>
                 </>
               ) : (

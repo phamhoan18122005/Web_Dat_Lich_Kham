@@ -81,6 +81,29 @@
   [role="button"] {
     cursor: pointer;
   }
+
+  input,
+  textarea {
+    caret-color: var(--color-primary);
+  }
+}
+
+@keyframes medcare-slow-caret {
+  0%,
+  100% {
+    caret-color: var(--color-primary);
+  }
+  50% {
+    caret-color: transparent;
+  }
+}
+
+@supports (caret-animation: manual) {
+  input:focus,
+  textarea:focus {
+    caret-animation: manual;
+    animation: medcare-slow-caret 1.6s step-end infinite;
+  }
 }
 
 .material-symbols-outlined {

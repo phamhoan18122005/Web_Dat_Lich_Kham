@@ -12,9 +12,10 @@ export type StaffRoute =
   | 'statistics'
   | 'doctors-schedule'
   | 'slot-management'
-  | 'specialties-rooms';
+  | 'specialties-rooms'
+  | 'profile';
 
-export type DoctorRoute = 'doctor-schedule' | 'doctor-requests';
+export type DoctorRoute = 'doctor-schedule' | 'doctor-requests' | 'profile';
 
 export type AppRoute = PatientRoute | StaffRoute | DoctorRoute;
 
