@@ -134,7 +134,7 @@ export const SpecialtiesRoomsPage: React.FC = () => {
             Hạ tầng cơ sở y tế
           </span>
           <h1 className="font-headline-md text-headline-md text-on-surface mt-0.5">
-            Quản lý Danh mục Chuyên khoa &amp; Phòng khám
+            Quản lý danh mục chuyên khoa &amp; phòng khám
           </h1>
         </div>
 
@@ -167,7 +167,7 @@ export const SpecialtiesRoomsPage: React.FC = () => {
             }`}
           >
             <span className="material-symbols-outlined text-[18px]">medical_services</span>
-            <span>Quản lý Chuyên khoa</span>
+            <span>Quản lý chuyên khoa</span>
           </button>
           <button
             type="button"
@@ -179,7 +179,7 @@ export const SpecialtiesRoomsPage: React.FC = () => {
             }`}
           >
             <span className="material-symbols-outlined text-[18px]">meeting_room</span>
-            <span>Quản lý Phòng khám</span>
+            <span>Quản lý phòng khám</span>
           </button>
         </div>
 
@@ -212,8 +212,8 @@ export const SpecialtiesRoomsPage: React.FC = () => {
             <span className="material-symbols-outlined text-[18px]">add_circle</span>
             <span>
               {activeTab === 'departments'
-                ? 'Thêm Chuyên khoa mới'
-                : 'Thêm Phòng khám mới'}
+                ? 'Thêm chuyên khoa mới'
+                : 'Thêm phòng khám mới'}
             </span>
           </button>
         </div>

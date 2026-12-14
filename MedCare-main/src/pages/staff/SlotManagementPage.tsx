@@ -274,7 +274,7 @@ export const SlotManagementPage: React.FC = () => {
             </span>
           </div>
           <h1 className="font-headline-md text-headline-md text-on-surface">
-            Lập lịch &amp; Quản lý Khung khám chi tiết
+            Lập lịch &amp; quản lý khung khám chi tiết
           </h1>
         </div>
         <div className="flex items-center justify-end gap-space-sm flex-wrap shrink-0 md:ml-auto">

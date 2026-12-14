@@ -59,7 +59,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const DOCTOR_NAV: NavGroup[] = [
     {
-      title: 'Không gian Bác sĩ',
+      title: 'Không gian bác sĩ',
       items: [
         { route: 'doctor-schedule', label: 'Lịch làm việc của tôi', icon: 'calendar_month' },
       ],
@@ -68,24 +68,24 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const STAFF_NAV: NavGroup[] = [
     {
-      title: 'Tiếp nhận & Điều phối',
+      title: 'Tiếp nhận & điều phối',
       items: [
-        { route: 'reception', label: 'Bàn Tiếp nhận người bệnh', icon: 'check_circle' },
+        { route: 'reception', label: 'Bàn tiếp nhận người bệnh', icon: 'check_circle' },
         {
           route: 'reschedule-requests',
-          label: 'Yêu cầu đổi lịch BS',
+          label: 'Yêu cầu đổi lịch bác sĩ',
           icon: 'notifications_active',
           badgeCount: pendingRescheduleCount,
         },
-        { route: 'statistics', label: 'Thống kê & Báo cáo', icon: 'query_stats' },
+        { route: 'statistics', label: 'Thống kê & báo cáo', icon: 'query_stats' },
       ],
     },
     {
-      title: 'Vận hành & Lâm sàng',
+      title: 'Vận hành & lâm sàng',
       items: [
         { route: 'doctors-schedule', label: 'Quản lý bác sĩ và lịch khám', icon: 'stethoscope' },
-        { route: 'slot-management', label: 'Quản lý Khung khám chi tiết', icon: 'schedule' },
-        { route: 'specialties-rooms', label: 'Quản lý Chuyên khoa & Phòng khám', icon: 'domain' },
+        { route: 'slot-management', label: 'Quản lý khung khám chi tiết', icon: 'schedule' },
+        { route: 'specialties-rooms', label: 'Quản lý chuyên khoa & phòng khám', icon: 'domain' },
       ],
     },
   ];
@@ -169,7 +169,7 @@ export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children 
           {navGroups.map((group, idx) => (
             <div key={group.title} className={idx > 0 ? 'mt-space-xs' : ''}>
               <div className="px-space-md pt-space-xs pb-space-xs">
-                <span className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider font-semibold">
+                <span className="font-label-sm text-label-sm text-on-surface-variant tracking-wider font-semibold">
                   {group.title}
                 </span>
               </div>
