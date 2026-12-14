@@ -1,0 +1,6 @@
+{
+  "name": "MedCare — Quản lý & Đặt lịch Phòng khám",
+  "description": "Cổng đặt lịch khám bệnh trực tuyến và hệ thống điều hành phòng khám đa khoa MedCare với phân hệ Người bệnh và Nhân viên y tế.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
