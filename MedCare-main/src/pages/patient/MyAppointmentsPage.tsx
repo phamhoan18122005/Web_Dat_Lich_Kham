@@ -8,6 +8,7 @@ import { useClinic } from '../../context/ClinicContext';
 import { formatDateVN, isPastDateTime } from '../../services/scheduleRules';
 import { Appointment, AppointmentStatus } from '../../types/clinic';
 
+/** Hien thi nhan trang thai lich hen. */
 export function renderStatusBadge(status: AppointmentStatus) {
   switch (status) {
     case 'BOOKED':
@@ -41,6 +42,7 @@ export function renderStatusBadge(status: AppointmentStatus) {
   }
 }
 
+/** Trang xem va quan ly lich hen cua benh nhan. */
 export const MyAppointmentsPage: React.FC = () => {
   const {
     currentPatient,

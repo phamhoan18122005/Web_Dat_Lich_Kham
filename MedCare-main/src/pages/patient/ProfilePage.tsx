@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { useClinic } from '../../context/ClinicContext';
 
+/** Trang xem hoac cap nhat ho so nguoi dung. */
 export const ProfilePage: React.FC = () => {
   const {
     activeRole,

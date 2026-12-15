@@ -6,6 +6,7 @@ import { TODAY_DATE, TOMORROW_DATE } from '../../data/seedData';
 import { formatDateVN, getDoctorDayBufferIntervals, isPastDateTime } from '../../services/scheduleRules';
 import { Appointment } from '../../types/clinic';
 
+/** Trang tim khung gio va dat lich kham. */
 export const BookingPage: React.FC = () => {
   const {
     specialties,

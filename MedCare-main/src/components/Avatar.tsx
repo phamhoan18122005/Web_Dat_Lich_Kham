@@ -8,6 +8,7 @@ interface AvatarProps {
   tone?: 'primary' | 'secondary' | 'neutral';
 }
 
+/** Rut gon ten thanh chu cai viet tat de hien thi trong avatar. */
 function getInitials(name: string): string {
   const cleaned = name
     .replace(/^(BS\.|ThS\.|CKI\.|CKII\.|PGS\.|TS\.)+/gi, '')
@@ -18,6 +19,7 @@ function getInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+/** Hien thi anh dai dien hoac chu viet tat ten nguoi dung. */
 export const Avatar: React.FC<AvatarProps> = ({
   src,
   name,

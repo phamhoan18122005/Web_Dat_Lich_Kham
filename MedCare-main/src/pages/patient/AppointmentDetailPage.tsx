@@ -16,6 +16,7 @@ const STATUS_LABEL_VN: Record<AppointmentStatus, string> = {
   CANCELLED: 'Đã hủy',
 };
 
+/** Chuyen ma hanh dong lich su thanh noi dung tieng Viet de doc. */
 function formatAuditActionVN(action: string): string {
   return action
     .replace('Check-in (ARRIVED)', 'Tiếp nhận khám')
@@ -23,6 +24,7 @@ function formatAuditActionVN(action: string): string {
     .replace(/Check-in/gi, 'Tiếp nhận');
 }
 
+/** Trang chi tiet lich hen va lich su lien quan. */
 export const AppointmentDetailPage: React.FC = () => {
   const {
     appointments,

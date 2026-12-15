@@ -22,6 +22,7 @@ import {
 
 export const slotRouter = Router();
 
+// Doc du lieu khung gio kham qua endpoint GET /slots.
 slotRouter.get(
   '/slots',
   requireAuth,
@@ -34,6 +35,7 @@ slotRouter.get(
   })
 );
 
+// Tao hoac xu ly moi khung gio kham qua endpoint POST /slots.
 slotRouter.post(
   '/slots',
   requireAuth,
@@ -131,6 +133,7 @@ slotRouter.post(
   })
 );
 
+// Cap nhat khung gio kham qua endpoint PUT /slots/:slotId.
 slotRouter.put(
   '/slots/:slotId',
   requireAuth,
@@ -278,6 +281,7 @@ slotRouter.put(
   })
 );
 
+// Thay doi mot phan khung gio kham qua endpoint PATCH /slots/:slotId/toggle-status.
 slotRouter.patch(
   '/slots/:slotId/toggle-status',
   requireAuth,
@@ -309,6 +313,7 @@ slotRouter.patch(
   })
 );
 
+// Xoa khung gio kham qua endpoint DELETE /slots/:slotId.
 slotRouter.delete(
   '/slots/:slotId',
   requireAuth,
@@ -362,6 +367,7 @@ slotRouter.delete(
   })
 );
 
+// Tao hoac xu ly moi khung gio kham qua endpoint POST /slots/auto-generate/preview.
 slotRouter.post(
   '/slots/auto-generate/preview',
   requireAuth,
@@ -387,6 +393,7 @@ slotRouter.post(
   })
 );
 
+// Tao hoac xu ly moi khung gio kham qua endpoint POST /slots/auto-generate.
 slotRouter.post(
   '/slots/auto-generate',
   requireAuth,

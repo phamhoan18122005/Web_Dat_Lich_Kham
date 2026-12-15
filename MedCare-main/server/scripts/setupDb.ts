@@ -5,6 +5,7 @@ import { closePool } from '../config/db.js';
 import { env } from '../config/env.js';
 import { ensureExtensionSchema } from '../sql/initExtension.js';
 
+/** Chay tac vu thiet lap database hoac khoi dong server. */
 async function run() {
   const isFresh = process.argv.includes('--fresh');
 

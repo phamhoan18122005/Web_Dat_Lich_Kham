@@ -21,6 +21,7 @@ const QUICK_REASONS = [
   'Điều chỉnh ca trực cá nhân ngoài giờ dự kiến',
 ];
 
+/** Hien thi nhan trang thai yeu cau doi lich. */
 function renderReqBadge(status: RescheduleRequestStatus) {
   switch (status) {
     case 'PENDING':
@@ -47,6 +48,7 @@ function renderReqBadge(status: RescheduleRequestStatus) {
   }
 }
 
+/** Trang lich kham va yeu cau doi lich danh cho bac si. */
 export const DoctorPortalSchedulePage: React.FC<{
   initialTab?: 'schedule' | 'requests';
 }> = ({ initialTab = 'schedule' }) => {

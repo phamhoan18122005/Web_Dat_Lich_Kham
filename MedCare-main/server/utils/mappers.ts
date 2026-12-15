@@ -15,26 +15,31 @@ import type {
 } from '../../src/types/clinic.js';
 import { encodeSlotId, normalizeHHMM } from './scheduleRules.js';
 
+/** Chuyen ma vai tro database sang kieu vai tro ung dung. */
 export function mapDbRoleToAppRole(dbRole: string): UserRole {
   if (dbRole === 'NHAN_VIEN') return 'STAFF';
   if (dbRole === 'BAC_SI') return 'DOCTOR';
   return 'PATIENT';
 }
 
+/** Chuyen vai tro ung dung sang ma luu trong database. */
 export function mapAppRoleToDbRole(appRole: UserRole): 'NGUOI_DAT_LICH' | 'NHAN_VIEN' | 'BAC_SI' {
   if (appRole === 'STAFF') return 'NHAN_VIEN';
   if (appRole === 'DOCTOR') return 'BAC_SI';
   return 'NGUOI_DAT_LICH';
 }
 
+/** Chuyen trang thai bac si tu database sang kieu ung dung. */
 export function mapDbDoctorStatus(dbStatus: string): ActiveStatus {
   return dbStatus === 'DANG_LAM_VIEC' ? 'ACTIVE' : 'INACTIVE';
 }
 
+/** Chuyen trang thai bac si tu ung dung sang gia tri database. */
 export function mapAppDoctorStatus(status: ActiveStatus): 'DANG_LAM_VIEC' | 'TAM_NGHI' {
   return status === 'ACTIVE' ? 'DANG_LAM_VIEC' : 'TAM_NGHI';
 }
 
+/** Chuyen trang thai lich hen database sang kieu ung dung. */
 export function mapDbAppointmentStatus(dbStatus: string): AppointmentStatus {
   switch (dbStatus) {
     case 'DA_DEN':
@@ -50,6 +55,7 @@ export function mapDbAppointmentStatus(dbStatus: string): AppointmentStatus {
   }
 }
 
+/** Chuyen trang thai lich hen ung dung sang gia tri database. */
 export function mapAppAppointmentStatusToDb(
   status: AppointmentStatus | 'ABSENT'
 ): 'DA_DAT' | 'DA_DEN' | 'HOAN_THANH' | 'DA_HUY' | 'VANG_MAT' {
@@ -81,6 +87,7 @@ const DEFAULT_SPECIALTY_ICONS: Record<string, string> = {
   CK10: 'orthopedics',
 };
 
+/** Chuyen dong chuyen khoa database thanh doi tuong ung dung. */
 export function mapSpecialtyRow(row: RowDataPacket): Specialty {
   const code = String(row['MaChuyênKhoa']);
   return {
@@ -93,6 +100,7 @@ export function mapSpecialtyRow(row: RowDataPacket): Specialty {
   };
 }
 
+/** Chuyen dong phong kham database thanh doi tuong ung dung. */
 export function mapRoomRow(row: RowDataPacket): ClinicRoom {
   const code = String(row['MaPK']);
   return {
@@ -105,6 +113,7 @@ export function mapRoomRow(row: RowDataPacket): ClinicRoom {
   };
 }
 
+/** Chuyen dong bac si database thanh doi tuong ung dung. */
 export function mapDoctorRow(row: RowDataPacket): Doctor {
   const code = String(row['MaBacsi']);
   return {
@@ -120,6 +129,7 @@ export function mapDoctorRow(row: RowDataPacket): Doctor {
   };
 }
 
+/** Chuyen dong khung gio database thanh doi tuong ung dung. */
 export function mapSlotRow(row: RowDataPacket): TimeSlot {
   const maKhung = String(row['MaKhung']);
   const maBacsi = String(row['MãBacsi']);
@@ -140,6 +150,7 @@ export function mapSlotRow(row: RowDataPacket): TimeSlot {
   };
 }
 
+/** Chuyen dong benh nhan database thanh doi tuong ung dung. */
 export function mapPatientRow(row: RowDataPacket): PatientAccount {
   return {
     id: String(row['MaND']),
@@ -154,6 +165,7 @@ export function mapPatientRow(row: RowDataPacket): PatientAccount {
   };
 }
 
+/** Chuyen dong nhan vien database thanh doi tuong ung dung. */
 export function mapStaffRow(row: RowDataPacket): StaffAccount {
   return {
     id: String(row['MaNV']),
@@ -167,6 +179,7 @@ export function mapStaffRow(row: RowDataPacket): StaffAccount {
   };
 }
 
+/** Chuyen dong lich hen va lich su thanh doi tuong ung dung. */
 export function mapAppointmentRow(
   row: RowDataPacket,
   auditTrail: AuditEvent[] = []
@@ -219,6 +232,7 @@ export function mapAppointmentRow(
   };
 }
 
+/** Chuyen dong thong bao database thanh doi tuong ung dung. */
 export function mapNotificationRow(row: RowDataPacket): NotificationItem {
   return {
     id: String(row.id),

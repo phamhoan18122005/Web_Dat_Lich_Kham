@@ -4,6 +4,7 @@ import { DateInput } from '../../components/DateInput';
 import { useClinic } from '../../context/ClinicContext';
 import { formatDateVN, getMonthDateRange, MAX_SLOT_CAPACITY } from '../../services/scheduleRules';
 
+/** Trang tong hop thong ke va bao cao. */
 export const StatisticsReportPage: React.FC = () => {
   const { appointments, doctors, slots, updateSlot, navigate } = useClinic();
   const monthRange = useMemo(() => getMonthDateRange(), []);

@@ -16,6 +16,7 @@ export const catalogRouter = Router();
 
 // ================= CHUYÊN KHOA =================
 
+// Doc du lieu danh muc chuyen khoa qua endpoint GET /specialties.
 catalogRouter.get(
   '/specialties',
   requireAuth,
@@ -25,6 +26,7 @@ catalogRouter.get(
   })
 );
 
+// Tao hoac xu ly moi danh muc chuyen khoa qua endpoint POST /specialties.
 catalogRouter.post(
   '/specialties',
   requireAuth,
@@ -74,6 +76,7 @@ catalogRouter.post(
   })
 );
 
+// Cap nhat danh muc chuyen khoa qua endpoint PUT /specialties/:id.
 catalogRouter.put(
   '/specialties/:id',
   requireAuth,
@@ -115,6 +118,7 @@ catalogRouter.put(
   })
 );
 
+// Thay doi mot phan danh muc chuyen khoa qua endpoint PATCH /specialties/:id/toggle-status.
 catalogRouter.patch(
   '/specialties/:id/toggle-status',
   requireAuth,
@@ -143,6 +147,7 @@ catalogRouter.patch(
 
 // ================= PHÒNG KHÁM =================
 
+// Doc du lieu danh muc phong kham qua endpoint GET /rooms.
 catalogRouter.get(
   '/rooms',
   requireAuth,
@@ -152,6 +157,7 @@ catalogRouter.get(
   })
 );
 
+// Tao hoac xu ly moi danh muc phong kham qua endpoint POST /rooms.
 catalogRouter.post(
   '/rooms',
   requireAuth,
@@ -197,6 +203,7 @@ catalogRouter.post(
   })
 );
 
+// Cap nhat danh muc phong kham qua endpoint PUT /rooms/:id.
 catalogRouter.put(
   '/rooms/:id',
   requireAuth,
@@ -238,6 +245,7 @@ catalogRouter.put(
   })
 );
 
+// Thay doi mot phan danh muc phong kham qua endpoint PATCH /rooms/:id/toggle-status.
 catalogRouter.patch(
   '/rooms/:id/toggle-status',
   requireAuth,
@@ -266,6 +274,7 @@ catalogRouter.patch(
 
 // ================= BÁC SĨ =================
 
+// Doc du lieu thong tin bac si qua endpoint GET /doctors.
 catalogRouter.get(
   '/doctors',
   requireAuth,
@@ -275,6 +284,7 @@ catalogRouter.get(
   })
 );
 
+// Tao hoac xu ly moi thong tin bac si qua endpoint POST /doctors.
 catalogRouter.post(
   '/doctors',
   requireAuth,
@@ -365,6 +375,7 @@ catalogRouter.post(
   })
 );
 
+// Cap nhat thong tin bac si qua endpoint PUT /doctors/:id.
 catalogRouter.put(
   '/doctors/:id',
   requireAuth,

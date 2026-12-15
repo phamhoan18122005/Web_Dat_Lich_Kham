@@ -20,6 +20,7 @@ export const MAX_SLOT_CAPACITY = 3;
 export const DEFAULT_BUFFER_MINUTES: BufferOptionMinutes = 15;
 export const ALLOWED_BUFFER_OPTIONS: readonly BufferOptionMinutes[] = [10, 15, 30];
 
+/** Dinh dang ngay thanh YYYY-MM-DD de trao doi voi API. */
 export function formatDateISO(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -27,11 +28,13 @@ export function formatDateISO(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Dinh dang ngay theo cach hien thi quen thuoc tai Viet Nam. */
 export function formatDateVN(input?: string | null): string {
   if (!input) return '';
   return input.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, '$3/$2/$1');
 }
 
+/** Cong hoac tru so ngay va tra ve ngay dang YYYY-MM-DD. */
 export function addDaysISO(dateISO: string, days: number): string {
   const [y, m, d] = dateISO.split('-').map((v) => parseInt(v, 10));
   const dt = new Date(y, (m || 1) - 1, d || 1);
@@ -39,6 +42,7 @@ export function addDaysISO(dateISO: string, days: number): string {
   return formatDateISO(dt);
 }
 
+/** Lay ngay dau va ngay cuoi cua thang chua ngay duoc truyen vao. */
 export function getMonthDateRange(now: Date = new Date()): { from: string; to: string } {
   const start = new Date(now.getFullYear(), now.getMonth(), 1);
   const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
@@ -48,11 +52,13 @@ export function getMonthDateRange(now: Date = new Date()): { from: string; to: s
   };
 }
 
+/** Doi gio HH:mm thanh tong so phut de tinh toan. */
 export function timeToMinutes(hhmm: string): number {
   const [h, m] = hhmm.split(':').map((v) => parseInt(v, 10));
   return (h || 0) * 60 + (m || 0);
 }
 
+/** Doi tong so phut thanh gio dang HH:mm. */
 export function minutesToTime(totalMinutes: number): string {
   const clamped = Math.max(0, Math.min(23 * 60 + 59, totalMinutes));
   const h = Math.floor(clamped / 60);
@@ -60,10 +66,12 @@ export function minutesToTime(totalMinutes: number): string {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
+/** Cong so phut vao moc gio va tra ve HH:mm. */
 export function addMinutesToTime(hhmm: string, deltaMinutes: number): string {
   return minutesToTime(timeToMinutes(hhmm) + deltaMinutes);
 }
 
+/** Kiem tra hai khoang thoi gian co giao nhau khong. */
 export function timesOverlap(
   startA: string,
   endA: string,
@@ -77,11 +85,13 @@ export function timesOverlap(
   return sA < eB && sB < eA;
 }
 
+/** Kiem tra ngay da qua so voi hien tai. */
 export function isPastDate(dateStr: string, now: Date = new Date()): boolean {
   if (!dateStr) return false;
   return dateStr < formatDateISO(now);
 }
 
+/** Kiem tra ngay va gio cua lich co nam trong qua khu khong. */
 export function isPastDateTime(
   dateStr: string,
   startTime: string,
@@ -95,6 +105,7 @@ export function isPastDateTime(
   return timeToMinutes(startTime) <= nowMinutes;
 }
 
+/** Kiem tra khung kham co dung thoi luong 30 phut. */
 export function validateFixedDuration30(
   startTime: string,
   endTime: string
@@ -113,6 +124,7 @@ export function validateFixedDuration30(
   return { ok: true };
 }
 
+/** Kiem tra suc chua khung gio nam trong gioi han cho phep. */
 export function validateCapacityBound(
   capacity: number,
   bookedCount: number = 0
@@ -135,6 +147,7 @@ export function validateCapacityBound(
   return { ok: true };
 }
 
+/** Tim khung gio khac cua cung bac si bi trung thoi gian. */
 export function findDoctorOverlapSlot(
   slots: TimeSlot[],
   doctorId: string,
@@ -200,6 +213,7 @@ export interface SlotBufferInterval {
   minutes: number;
 }
 
+/** Tinh cac khoang nghi giua lich trong ngay cua bac si. */
 export function getDoctorDayBufferIntervals(doctorDaySlots: TimeSlot[]): SlotBufferInterval[] {
   const sorted = [...doctorDaySlots].sort((a, b) => a.startTime.localeCompare(b.startTime));
   const gaps: SlotBufferInterval[] = [];
@@ -221,6 +235,7 @@ export function getDoctorDayBufferIntervals(doctorDaySlots: TimeSlot[]): SlotBuf
   return gaps;
 }
 
+/** Kiem tra khung gio con nhan dat lich hay khong. */
 export function isSlotAvailableForBooking(slot: TimeSlot, now: Date = new Date()): boolean {
   if (slot.status !== 'OPEN') return false;
   if (slot.pendingRescheduleRequestId) return false;
@@ -243,6 +258,7 @@ export interface AutoSlotPreviewItem {
   reason?: string;
 }
 
+/** Tao ban xem truoc cac khung kham tu gio bat dau, ket thuc va khoang nghi. */
 export function buildAutoSlotsPreview(params: {
   slots: TimeSlot[];
   doctorId: string;
@@ -379,12 +395,14 @@ const STAFF_ROUTES: readonly StaffRoute[] = [
   'profile',
 ];
 
+/** Kiem tra vai tro hien tai co quyen mo trang duoc chon khong. */
 export function isRouteAllowedForRole(role: UserRole, route: AppRoute): boolean {
   if (role === 'PATIENT') return (PATIENT_ROUTES as readonly string[]).includes(route);
   if (role === 'DOCTOR') return (DOCTOR_ROUTES as readonly string[]).includes(route);
   return (STAFF_ROUTES as readonly string[]).includes(route);
 }
 
+/** Chon trang mac dinh phu hop voi vai tro nguoi dung. */
 export function getDefaultRouteForRole(role: UserRole): AppRoute {
   if (role === 'PATIENT') return 'booking';
   if (role === 'DOCTOR') return 'doctor-schedule';

@@ -1,6 +1,7 @@
 import { Pool } from 'mysql2/promise';
 import { env } from '../config/env.js';
 
+/** Tao cot trong bang neu cot chua ton tai. */
 async function ensureColumn(
   pool: Pool,
   table: string,
@@ -17,6 +18,7 @@ async function ensureColumn(
   }
 }
 
+/** Kiem tra bang co ton tai trong database khong. */
 async function tableExists(pool: Pool, table: string): Promise<boolean> {
   const [rows] = await pool.query(
     `SELECT 1 FROM INFORMATION_SCHEMA.TABLES

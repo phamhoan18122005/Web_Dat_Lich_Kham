@@ -13,6 +13,7 @@ import { patientRouter } from './routes/patientRoutes.js';
 import { rescheduleRouter } from './routes/rescheduleRoutes.js';
 import { slotRouter } from './routes/slotRoutes.js';
 
+/** Khoi tao Express, gan middleware, API routes va tuy chon phuc vu frontend. */
 export function createApp(options: { serveDist?: boolean } = {}) {
   const app = express();
 

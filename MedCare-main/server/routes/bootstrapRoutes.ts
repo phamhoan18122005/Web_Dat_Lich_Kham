@@ -16,6 +16,7 @@ import {
 
 export const bootstrapRouter = Router();
 
+// Doc du lieu du lieu khoi tao giao dien qua endpoint GET /clinic/bootstrap.
 bootstrapRouter.get(
   '/clinic/bootstrap',
   requireAuth,
@@ -72,6 +73,7 @@ bootstrapRouter.get(
   })
 );
 
+// Thay doi mot phan du lieu khoi tao giao dien qua endpoint PATCH /notifications/read-all.
 bootstrapRouter.patch(
   '/notifications/read-all',
   requireAuth,

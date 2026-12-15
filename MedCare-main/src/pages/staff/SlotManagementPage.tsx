@@ -19,6 +19,7 @@ import {
 } from '../../services/scheduleRules';
 import { BufferOptionMinutes, TimeSlot } from '../../types/clinic';
 
+/** Trang tao, sua va quan ly khung gio kham. */
 export const SlotManagementPage: React.FC = () => {
   const {
     slots,

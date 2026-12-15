@@ -8,6 +8,7 @@ import {
   RescheduleRequestStatus,
 } from '../../types/clinic';
 
+/** Hien thi nhan trang thai yeu cau doi lich cho nhan vien. */
 function renderRequestBadge(status: RescheduleRequestStatus) {
   switch (status) {
     case 'PENDING':
@@ -34,6 +35,7 @@ function renderRequestBadge(status: RescheduleRequestStatus) {
   }
 }
 
+/** Trang xu ly yeu cau doi lich danh cho nhan vien. */
 export const RescheduleRequestsPage: React.FC = () => {
   const {
     rescheduleRequests,

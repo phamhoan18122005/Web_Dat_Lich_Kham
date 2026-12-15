@@ -98,14 +98,7 @@ authRouter.post(
     }
 
     if (rows.length === 0) {
-      throw new HttpError(
-        401,
-        !expectedRole || expectedRole === 'PATIENT'
-          ? 'Không tìm thấy tài khoản người bệnh (thử nguoidung01 hoặc leminhtuan92).'
-          : expectedRole === 'DOCTOR'
-            ? 'Không tìm thấy tài khoản bác sĩ (thử bs01 hoặc bs.nguyenvanan).'
-            : 'Không tìm thấy tài khoản nhân viên (thử nhanvien01 hoặc letan.linh).'
-      );
+      throw new HttpError(401, 'Tài khoản hoặc mật khẩu không đúng.');
     }
 
     const account = rows[0];
@@ -128,12 +121,7 @@ authRouter.post(
     }
 
     if (!passwordValid) {
-      throw new HttpError(
-        401,
-        storedHash === 'DEMO_HASH_NOT_FOR_LOGIN'
-          ? 'Mật khẩu không đúng (tài khoản mẫu dùng mật khẩu: 123456).'
-          : 'Mật khẩu không chính xác.'
-      );
+      throw new HttpError(401, 'Tài khoản hoặc mật khẩu không đúng.');
     }
 
     const { profileId, fullName } = await resolveProfileForAccount(

@@ -29,6 +29,7 @@ import { encodeSlotId } from '../utils/scheduleRules.js';
 
 type Queryable = Pool | PoolConnection;
 
+/** Lay danh sach chuyen khoa tu database. */
 export async function fetchSpecialties(conn: Queryable = getPool()): Promise<Specialty[]> {
   const [rows] = await conn.query<RowDataPacket[]>(
     `SELECT c.\`MaChuyênKhoa\`, c.\`Tên chuyên khoa\`, c.\`Mô tả\`, c.icon, c.status
@@ -38,6 +39,7 @@ export async function fetchSpecialties(conn: Queryable = getPool()): Promise<Spe
   return rows.map(mapSpecialtyRow);
 }
 
+/** Lay danh sach phong kham tu database. */
 export async function fetchRooms(conn: Queryable = getPool()): Promise<ClinicRoom[]> {
   const [rows] = await conn.query<RowDataPacket[]>(
     `SELECT p.\`MaPK\`, p.\`Tên Phòng khám\`, p.\`Vị trí\`, p.specialtyId, p.status
@@ -47,6 +49,7 @@ export async function fetchRooms(conn: Queryable = getPool()): Promise<ClinicRoo
   return rows.map(mapRoomRow);
 }
 
+/** Lay danh sach bac si va thong tin lien quan. */
 export async function fetchDoctors(conn: Queryable = getPool()): Promise<Doctor[]> {
   const [rows] = await conn.query<RowDataPacket[]>(
     `SELECT b.\`MaBacsi\`, b.\`MaChuyenKhoa\`, b.\`MãPK\`, b.\`Họ tên\`, b.\`Năm sinh\`, b.\`Trạng thái làm việc\`,
@@ -57,6 +60,7 @@ export async function fetchDoctors(conn: Queryable = getPool()): Promise<Doctor[
   return rows.map(mapDoctorRow);
 }
 
+/** Lay tai khoan gan voi ho so bac si. */
 export async function fetchDoctorAccounts(
   conn: Queryable = getPool()
 ): Promise<DoctorAccount[]> {
@@ -75,6 +79,7 @@ export async function fetchDoctorAccounts(
   }));
 }
 
+/** Lay cac khung gio kham tu database. */
 export async function fetchSlots(conn: Queryable = getPool()): Promise<TimeSlot[]> {
   const [rows] = await conn.query<RowDataPacket[]>(
     `SELECT v.\`MaKhung\`, v.\`MãBacsi\`, v.\`Ngày khám\`, v.\`Giờ bắt đầu\`, v.\`Giờ kết thúc\`,
@@ -89,6 +94,7 @@ export async function fetchSlots(conn: Queryable = getPool()): Promise<TimeSlot[
   return rows.map(mapSlotRow);
 }
 
+/** Lay lich hen cung lich su trang thai. */
 export async function fetchAppointments(
   conn: Queryable = getPool(),
   filters?: { patientId?: string; doctorId?: string }
@@ -150,6 +156,7 @@ export async function fetchAppointments(
   return rows.map((r) => mapAppointmentRow(r, auditMap.get(String(r['MaLich'])) || []));
 }
 
+/** Lay yeu cau doi lich kem benh nhan bi anh huong va lich su. */
 export async function fetchRescheduleRequests(
   conn: Queryable = getPool(),
   doctorId?: string
@@ -238,6 +245,7 @@ export async function fetchRescheduleRequests(
   }));
 }
 
+/** Lay danh sach ho so benh nhan. */
 export async function fetchPatients(
   conn: Queryable = getPool(),
   onlyPatientId?: string
@@ -255,6 +263,7 @@ export async function fetchPatients(
   return rows.map(mapPatientRow);
 }
 
+/** Lay danh sach nhan vien. */
 export async function fetchStaffList(conn: Queryable = getPool()): Promise<StaffAccount[]> {
   const [rows] = await conn.query<RowDataPacket[]>(
     `SELECT nv.*, tk.\`Tên đăng nhập\`
@@ -265,6 +274,7 @@ export async function fetchStaffList(conn: Queryable = getPool()): Promise<Staff
   return rows.map(mapStaffRow);
 }
 
+/** Lay thong bao theo nguoi nhan. */
 export async function fetchNotifications(
   conn: Queryable = getPool(),
   role: UserRole,
@@ -281,6 +291,7 @@ export async function fetchNotifications(
   return rows.map(mapNotificationRow);
 }
 
+/** Tim ma nhan vien mac dinh cho nghiep vu. */
 export async function getDefaultStaffMaNV(conn: Queryable = getPool()): Promise<string> {
   const [rows] = await conn.query<RowDataPacket[]>(
     `SELECT \`MaNV\` FROM \`nhân viên\` ORDER BY \`MaNV\` ASC LIMIT 1`

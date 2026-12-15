@@ -12,6 +12,7 @@ interface DateInputProps {
   showIcon?: boolean;
 }
 
+/** Truong nhap ngay co giao dien thong nhat. */
 export const DateInput: React.FC<DateInputProps> = ({
   value,
   onChange,

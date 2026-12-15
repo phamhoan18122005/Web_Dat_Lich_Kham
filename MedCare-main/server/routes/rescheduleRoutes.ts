@@ -28,6 +28,7 @@ import {
 
 export const rescheduleRouter = Router();
 
+// Doc du lieu yeu cau doi lich qua endpoint GET /doctor/reschedule-requests.
 rescheduleRouter.get(
   '/doctor/reschedule-requests',
   requireAuth,
@@ -42,6 +43,7 @@ rescheduleRouter.get(
   })
 );
 
+// Doc du lieu yeu cau doi lich qua endpoint GET /staff/reschedule-requests.
 rescheduleRouter.get(
   '/staff/reschedule-requests',
   requireAuth,
@@ -52,6 +54,7 @@ rescheduleRouter.get(
   })
 );
 
+// Tao hoac xu ly moi yeu cau doi lich qua endpoint POST /doctor/reschedule-requests.
 rescheduleRouter.post(
   '/doctor/reschedule-requests',
   requireAuth,
@@ -259,6 +262,7 @@ rescheduleRouter.post(
   })
 );
 
+// Tao hoac xu ly moi lich hen kham qua endpoint POST /staff/reschedule-requests/:id/patients/:appointmentId/note.
 rescheduleRouter.post(
   '/staff/reschedule-requests/:id/patients/:appointmentId/note',
   requireAuth,
@@ -314,6 +318,7 @@ rescheduleRouter.post(
   })
 );
 
+// Thay doi mot phan lich hen kham qua endpoint PATCH /staff/reschedule-requests/:id/patients/:appointmentId.
 rescheduleRouter.patch(
   '/staff/reschedule-requests/:id/patients/:appointmentId',
   requireAuth,
@@ -712,6 +717,7 @@ rescheduleRouter.patch(
   })
 );
 
+// Tao hoac xu ly moi yeu cau doi lich qua endpoint POST /staff/reschedule-requests/:id/complete.
 rescheduleRouter.post(
   '/staff/reschedule-requests/:id/complete',
   requireAuth,
@@ -866,6 +872,7 @@ rescheduleRouter.post(
   })
 );
 
+// Tao hoac xu ly moi yeu cau doi lich qua endpoint POST /staff/reschedule-requests/:id/reject.
 rescheduleRouter.post(
   '/staff/reschedule-requests/:id/reject',
   requireAuth,

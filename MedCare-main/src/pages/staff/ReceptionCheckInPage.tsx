@@ -7,6 +7,7 @@ import { formatDateVN } from '../../services/scheduleRules';
 import { AppointmentStatus } from '../../types/clinic';
 import { renderStatusBadge } from '../patient/MyAppointmentsPage';
 
+/** Trang tiep nhan va check-in benh nhan. */
 export const ReceptionCheckInPage: React.FC = () => {
   const {
     appointments,

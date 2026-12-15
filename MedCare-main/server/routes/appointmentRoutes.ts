@@ -15,6 +15,7 @@ import {
 
 export const appointmentRouter = Router();
 
+// Doc du lieu lich hen kham qua endpoint GET /appointments.
 appointmentRouter.get(
   '/appointments',
   requireAuth,
@@ -32,6 +33,7 @@ appointmentRouter.get(
   })
 );
 
+// Tao hoac xu ly moi lich hen kham qua endpoint POST /appointments.
 appointmentRouter.post(
   '/appointments',
   requireAuth,
@@ -196,6 +198,7 @@ appointmentRouter.post(
   })
 );
 
+// Thay doi mot phan lich hen kham qua endpoint PATCH /appointments/:id/reschedule.
 appointmentRouter.patch(
   '/appointments/:id/reschedule',
   requireAuth,
@@ -322,6 +325,7 @@ appointmentRouter.patch(
   })
 );
 
+// Thay doi mot phan lich hen kham qua endpoint PATCH /appointments/:id/cancel.
 appointmentRouter.patch(
   '/appointments/:id/cancel',
   requireAuth,
@@ -396,6 +400,7 @@ appointmentRouter.patch(
   })
 );
 
+// Thay doi mot phan lich hen kham qua endpoint PATCH /appointments/:id/status.
 appointmentRouter.patch(
   '/appointments/:id/status',
   requireAuth,

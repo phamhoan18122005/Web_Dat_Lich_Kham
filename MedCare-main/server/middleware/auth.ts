@@ -27,12 +27,14 @@ export class HttpError extends Error {
   }
 }
 
+/** Tao JWT xac thuc tu thong tin tai khoan va vai tro. */
 export function signAuthToken(payload: AuthTokenPayload): string {
   return jwt.sign(payload, env.jwtSecret, {
     expiresIn: env.jwtExpiresIn as jwt.SignOptions['expiresIn'],
   });
 }
 
+/** Middleware xac minh JWT va gan nguoi dung vao request. */
 export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
@@ -48,6 +50,7 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
   }
 }
 
+/** Tao middleware chi cho phep cac vai tro duoc chi dinh. */
 export function requireRole(...roles: UserRole[]) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {
@@ -62,6 +65,7 @@ export function requireRole(...roles: UserRole[]) {
   };
 }
 
+/** Bao ham route bat dong bo de chuyen loi vao bo xu ly loi Express. */
 export function asyncHandler(
   fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>
 ) {
@@ -70,6 +74,7 @@ export function asyncHandler(
   };
 }
 
+/** Chuyen loi ung dung thanh phan hoi HTTP JSON. */
 export function errorHandler(
   err: unknown,
   _req: Request,

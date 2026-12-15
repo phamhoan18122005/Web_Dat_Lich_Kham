@@ -8,6 +8,7 @@ interface RescheduleModalProps {
   onClose: () => void;
 }
 
+/** Hop thoai chon lich moi de gui yeu cau doi lich. */
 export const RescheduleModal: React.FC<RescheduleModalProps> = ({
   appointment,
   onClose,
@@ -179,6 +180,7 @@ const CANCEL_REASONS = [
   'Lý do khác',
 ];
 
+/** Hop thoai xac nhan huy lich va nhap ly do. */
 export const CancelAppointmentModal: React.FC<CancelModalProps> = ({
   appointment,
   onClose,

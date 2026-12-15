@@ -4,6 +4,7 @@ import { createApp } from './app.js';
 import { closePool } from './config/db.js';
 import { ensureExtensionSchema } from './sql/initExtension.js';
 
+/** Khoi dong server va xu ly loi trong qua trinh khoi dong. */
 async function main() {
   try {
     await ensureExtensionSchema();

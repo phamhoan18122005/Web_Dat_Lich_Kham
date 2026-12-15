@@ -3,6 +3,7 @@ import { env } from './env.js';
 
 let poolInstance: Pool | null = null;
 
+/** Tra ve connection pool dung chung de truy van co so du lieu. */
 export function getPool(): Pool {
   if (!poolInstance) {
     poolInstance = mysql.createPool({
@@ -23,6 +24,7 @@ export function getPool(): Pool {
   return poolInstance;
 }
 
+/** Chay thao tac trong transaction; commit neu thanh cong va rollback neu loi. */
 export async function withTransaction<T>(fn: (conn: PoolConnection) => Promise<T>): Promise<T> {
   const conn = await getPool().getConnection();
   try {
@@ -38,6 +40,7 @@ export async function withTransaction<T>(fn: (conn: PoolConnection) => Promise<T
   }
 }
 
+/** Dong connection pool khi server dung. */
 export async function closePool(): Promise<void> {
   if (poolInstance) {
     await poolInstance.end();

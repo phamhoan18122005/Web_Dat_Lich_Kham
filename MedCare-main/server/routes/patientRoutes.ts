@@ -5,6 +5,7 @@ import { fetchPatients } from '../services/clinicDataService.js';
 
 export const patientRouter = Router();
 
+// Cap nhat ho so benh nhan qua endpoint PUT /patients/me.
 patientRouter.put(
   '/patients/me',
   requireAuth,

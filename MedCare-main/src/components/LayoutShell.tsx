@@ -9,6 +9,7 @@ interface NavGroup {
   items: { route: AppRoute; label: string; icon: string; badgeCount?: number }[];
 }
 
+/** Khung chung gom dieu huong va vung noi dung trang. */
 export const LayoutShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
     activeRole,

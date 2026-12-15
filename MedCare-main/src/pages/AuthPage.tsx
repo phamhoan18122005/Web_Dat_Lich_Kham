@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useClinic } from '../context/ClinicContext';
 
+/** Trang dang nhap va dang ky tai khoan. */
 export const AuthPage: React.FC = () => {
   const { login, registerPatient } = useClinic();
 

@@ -16,6 +16,7 @@ import { SpecialtiesRoomsPage } from './pages/staff/SpecialtiesRoomsPage';
 import { StatisticsReportPage } from './pages/staff/StatisticsReportPage';
 import { isRouteAllowedForRole } from './services/scheduleRules';
 
+/** Chon trang dua tren vai tro, dang nhap va route hien tai. */
 const AppRouter: React.FC = () => {
   const { isAuthenticated, isLoading, activeRole, activeRoute } = useClinic();
 
@@ -92,6 +93,7 @@ const AppRouter: React.FC = () => {
   return <LayoutShell>{renderPage()}</LayoutShell>;
 };
 
+/** Thanh phan goc ket noi trang thai toan cuc, cac trang va thong bao. */
 export default function App() {
   return (
     <ClinicProvider>

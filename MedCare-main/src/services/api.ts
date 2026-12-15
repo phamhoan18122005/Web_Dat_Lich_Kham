@@ -40,6 +40,7 @@ export interface BootstrapPayload {
   notifications: NotificationItem[];
 }
 
+/** Lấy JWT đã lưu trên trình duyệt; trả về null nếu chưa đăng nhập hoặc không đọc được bộ nhớ. */
 export function getAuthToken(): string | null {
   try {
     return localStorage.getItem(TOKEN_KEY);
@@ -48,6 +49,7 @@ export function getAuthToken(): string | null {
   }
 }
 
+/** Lưu JWT sau đăng nhập; truyền null để xóa token khi đăng xuất. */
 export function setAuthToken(token: string | null): void {
   try {
     if (token) {
@@ -60,6 +62,7 @@ export function setAuthToken(token: string | null): void {
   }
 }
 
+/** Gửi request tới backend, tự đính kèm JWT và chuẩn hóa lỗi thành kết quả có trường ok/error. */
 export async function apiRequest<T extends { ok: boolean; error?: string }>(
   path: string,
   options: RequestInit = {}
@@ -102,7 +105,9 @@ export async function apiRequest<T extends { ok: boolean; error?: string }>(
   }
 }
 
+/** Các hàm gọi API theo nghiệp vụ; mỗi hàm ánh xạ tham số sang endpoint và HTTP method tương ứng. */
 export const api = {
+  // Đăng nhập, đăng ký và chuyển vai trò người dùng.
   login: (username: string, password: string) =>
     apiRequest<{ ok: boolean; token?: string; user?: AuthUser; error?: string }>('/auth/login', {
       method: 'POST',
@@ -131,6 +136,7 @@ export const api = {
       }
     ),
 
+  // Tải dữ liệu khởi tạo và thao tác thông báo.
   getBootstrap: () =>
     apiRequest<{ ok: boolean; data?: BootstrapPayload; error?: string }>('/clinic/bootstrap'),
 
@@ -148,6 +154,7 @@ export const api = {
       body: JSON.stringify(updates),
     }),
 
+  // Tạo, đổi lịch, hủy và cập nhật trạng thái lịch hẹn.
   bookAppointment: (input: {
     slotId: string;
     patientName: string;
@@ -199,6 +206,7 @@ export const api = {
       body: JSON.stringify({ status }),
     }),
 
+  // Tạo hoặc cập nhật bác sĩ và các khung giờ khám.
   upsertDoctor: (
     doctor: Omit<Doctor, 'id' | 'avatarUrl'> & { id?: string; avatarUrl?: string }
   ) =>
@@ -255,6 +263,7 @@ export const api = {
       { method: 'DELETE' }
     ),
 
+  // Sinh tự động khung giờ theo khoảng thời gian làm việc.
   autoGenerateSlots: (input: {
     doctorId: string;
     date: string;
@@ -291,6 +300,7 @@ export const api = {
       body: JSON.stringify(input),
     }),
 
+  // Ghi nhận liên hệ và xử lý phản hồi của bệnh nhân trong yêu cầu đổi lịch.
   logPatientContactNote: (requestId: string, appointmentId: string, note: string) =>
     apiRequest<{ ok: boolean; requests?: RescheduleRequest[]; error?: string }>(
       `/staff/reschedule-requests/${encodeURIComponent(requestId)}/patients/${encodeURIComponent(appointmentId)}/note`,
@@ -335,6 +345,7 @@ export const api = {
       method: 'POST',
     }),
 
+  // Từ chối yêu cầu đổi lịch và quản lý danh mục chuyên khoa/phòng khám.
   rejectRescheduleRequest: (requestId: string, rejectionReason: string) =>
     apiRequest<{
       ok: boolean;

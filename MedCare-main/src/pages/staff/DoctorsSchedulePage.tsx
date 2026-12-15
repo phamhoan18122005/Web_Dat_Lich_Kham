@@ -3,6 +3,7 @@ import { Avatar } from '../../components/Avatar';
 import { useClinic } from '../../context/ClinicContext';
 import { ActiveStatus, Doctor } from '../../types/clinic';
 
+/** Trang xem lich lam viec bac si danh cho nhan vien. */
 export const DoctorsSchedulePage: React.FC = () => {
   const {
     doctors,

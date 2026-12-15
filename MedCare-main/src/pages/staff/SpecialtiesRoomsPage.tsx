@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { useClinic } from '../../context/ClinicContext';
 import { ActiveStatus, ClinicRoom, Specialty } from '../../types/clinic';
 
+/** Trang quan ly chuyen khoa va phong kham. */
 export const SpecialtiesRoomsPage: React.FC = () => {
   const {
     specialties,

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useClinic } from '../context/ClinicContext';
 
+/** Hien thi cac thong bao ngan trong ung dung. */
 export const ToastContainer: React.FC = () => {
   const { toasts, dismissToast } = useClinic();
 

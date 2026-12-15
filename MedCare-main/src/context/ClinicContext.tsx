@@ -55,6 +55,7 @@ interface ClinicState {
   notifications: NotificationItem[];
 }
 
+/** Tao trang thai ban dau cho ung dung. */
 function getInitialState(): ClinicState {
   return {
     isAuthenticated: false,
@@ -78,12 +79,14 @@ function getInitialState(): ClinicState {
   };
 }
 
+/** Lay ngay gio hien tai theo dinh dang dung trong du lieu. */
 export function nowFormatted(): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/** Tao chuoi thoi diem hien tai. */
 export function nowTimestamp(): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -223,6 +226,7 @@ interface ClinicContextValue {
 
 const ClinicContext = createContext<ClinicContextValue | null>(null);
 
+/** Chia se du lieu phong kham va thao tac nghiep vu cho giao dien. */
 export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<ClinicState>(() => getInitialState());
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -802,6 +806,7 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 };
 
+/** Lay trang thai va cac thao tac duoc chia se boi ClinicProvider. */
 export function useClinic() {
   const ctx = useContext(ClinicContext);
   if (!ctx) throw new Error('useClinic must be used within ClinicProvider');

@@ -3,6 +3,7 @@ import { closePool } from './config/db.js';
 import { env } from './config/env.js';
 import { ensureExtensionSchema } from './sql/initExtension.js';
 
+/** Khoi dong server va xu ly loi trong qua trinh khoi dong. */
 async function main() {
   try {
     await ensureExtensionSchema();
