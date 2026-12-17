@@ -29,6 +29,14 @@ export async function ensureExtensionSchema(): Promise<void> {
 
   // 2. Tạo các bảng mở rộng nếu chưa tồn tại
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS \`doctor_daily_sequences\` (
+      \`doctorId\` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+      \`examDate\` date NOT NULL,
+      \`lastNumber\` int unsigned NOT NULL DEFAULT 0,
+      PRIMARY KEY (\`doctorId\`, \`examDate\`),
+      CONSTRAINT \`fk_dds_doctor\` FOREIGN KEY (\`doctorId\`) REFERENCES \`bác sĩ\` (\`MaBacsi\`) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
     CREATE TABLE IF NOT EXISTS \`tai_khoan_bac_si\` (
       \`MaBacsi\` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
       \`Mã Tài khoản\` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -148,6 +156,15 @@ export async function ensureExtensionSchema(): Promise<void> {
     FROM \`bác sĩ\`
     WHERE \`MaBacsi\` REGEXP '^BS[0-9]+$';
   `);
+
+  const [queueColumnRows] = await pool.query<RowDataPacket[]>(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'lịch hẹn' AND COLUMN_NAME = 'queueNumber'`,
+    [env.db.database]
+  );
+  if (queueColumnRows.length === 0) {
+    await pool.query(`ALTER TABLE \`lịch hẹn\` ADD COLUMN \`queueNumber\` int unsigned DEFAULT NULL`);
+  }
 
   await mergeBaseMetadata(pool);
 }

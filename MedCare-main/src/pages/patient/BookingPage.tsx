@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { DateInput } from '../../components/DateInput';
 import { useClinic } from '../../context/ClinicContext';
@@ -15,6 +15,7 @@ export const BookingPage: React.FC = () => {
     slots,
     currentPatient,
     bookAppointment,
+    refreshSlots,
     navigate,
   } = useClinic();
 
@@ -29,6 +30,37 @@ export const BookingPage: React.FC = () => {
   const [reason, setReason] = useState('');
   const [formError, setFormError] = useState('');
   const [confirmedAppt, setConfirmedAppt] = useState<Appointment | null>(null);
+  const autoSelectedDate = useRef(false);
+
+  useEffect(() => {
+    void refreshSlots();
+  }, []);
+
+  useEffect(() => {
+    if (autoSelectedDate.current || slots.length === 0) return;
+    autoSelectedDate.current = true;
+
+    const availableDates = slots
+      .filter((slot) => {
+        const doctor = doctors.find((item) => item.id === slot.doctorId);
+        const specialty = doctor && specialties.find((item) => item.id === doctor.specialtyId);
+        return (
+          slot.status === 'OPEN' &&
+          !slot.pendingRescheduleRequestId &&
+          slot.bookedCount < slot.capacity &&
+          doctor?.status === 'ACTIVE' &&
+          specialty?.status === 'ACTIVE' &&
+          !isPastDateTime(slot.date, slot.startTime)
+        );
+      })
+      .map((slot) => slot.date)
+      .filter((date) => date >= TODAY_DATE)
+      .sort();
+
+    if (availableDates.length > 0 && !availableDates.includes(selectedDate)) {
+      setSelectedDate(availableDates[0]);
+    }
+  }, [slots, doctors, specialties, selectedDate]);
 
   const activeSpecialties = useMemo(
     () => specialties.filter((s) => s.status === 'ACTIVE'),
@@ -48,11 +80,21 @@ export const BookingPage: React.FC = () => {
 
   const doctorDropdownOptions = useMemo(() => {
     return doctors.filter(
-      (d) =>
-        d.status === 'ACTIVE' &&
-        (selectedSpecialtyId === 'all' || d.specialtyId === selectedSpecialtyId)
+      (doctor) => {
+        const specialty = specialties.find((item) => item.id === doctor.specialtyId);
+        return (
+          doctor.status === 'ACTIVE' &&
+          specialty?.status === 'ACTIVE' &&
+          (selectedSpecialtyId === 'all' || doctor.specialtyId === selectedSpecialtyId)
+        );
+      }
     );
-  }, [doctors, selectedSpecialtyId]);
+  }, [doctors, specialties, selectedSpecialtyId]);
+
+  const selectedDoctorSpecialty = specialties.find(
+    (specialty) => specialty.id === doctors.find((doctor) => doctor.id === selectedDoctorId)?.specialtyId
+  );
+  const selectedDoctor = doctors.find((doctor) => doctor.id === selectedDoctorId);
 
   const selectedSlot = useMemo(
     () => slots.find((s) => s.id === selectedSlotId) || null,
@@ -181,6 +223,12 @@ export const BookingPage: React.FC = () => {
             className="h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md focus:outline-none focus:ring-2 focus:ring-primary"
           >
             <option value="all">Tất cả bác sĩ đang làm việc</option>
+            {selectedDoctorId !== 'all' &&
+              !doctorDropdownOptions.some((doctor) => doctor.id === selectedDoctorId) && (
+                <option value={selectedDoctorId} disabled>
+                  {selectedDoctor?.fullName || 'Bác sĩ'} — chuyên khoa đang tạm ngưng
+                </option>
+              )}
             {doctorDropdownOptions.map((doc) => (
               <option key={doc.id} value={doc.id}>
                 {doc.fullName}
@@ -235,7 +283,9 @@ export const BookingPage: React.FC = () => {
                 Không tìm thấy bác sĩ phù hợp với bộ lọc
               </p>
               <p className="font-body-sm text-body-sm text-on-surface-variant">
-                Vui lòng chọn chuyên khoa khác hoặc nhấn &quot;Đặt lại bộ lọc&quot;.
+                {selectedDoctorId !== 'all' && selectedDoctorSpecialty?.status !== 'ACTIVE'
+                  ? `Chuyên khoa ${selectedDoctorSpecialty?.name || 'của bác sĩ này'} đang tạm ngưng nhận lịch. Hãy chọn bác sĩ thuộc chuyên khoa đang hoạt động.`
+                  : 'Vui lòng chọn chuyên khoa khác hoặc nhấn "Đặt lại bộ lọc".'}
               </p>
             </div>
           ) : (

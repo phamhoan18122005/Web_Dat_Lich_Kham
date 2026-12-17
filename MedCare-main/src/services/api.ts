@@ -139,6 +139,7 @@ export const api = {
   // Tải dữ liệu khởi tạo và thao tác thông báo.
   getBootstrap: () =>
     apiRequest<{ ok: boolean; data?: BootstrapPayload; error?: string }>('/clinic/bootstrap'),
+  getSlots: () => apiRequest<{ ok: boolean; slots?: TimeSlot[]; error?: string }>('/slots'),
 
   markNotificationsRead: () =>
     apiRequest<{ ok: boolean; error?: string }>('/notifications/read-all', { method: 'PATCH' }),

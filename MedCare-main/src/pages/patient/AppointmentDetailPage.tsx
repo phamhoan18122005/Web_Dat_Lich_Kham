@@ -159,7 +159,7 @@ export const AppointmentDetailPage: React.FC = () => {
         </div>
 
         {/* 4-Column Quick Metrics Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-space-md">
+        <div className={`grid grid-cols-2 ${appointment.queueNumber != null ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-space-md`}>
           <div className="p-space-md rounded-xl bg-surface-container-low">
             <span className="font-label-sm text-label-sm text-on-surface-variant block">
               Ngày khám
@@ -168,6 +168,14 @@ export const AppointmentDetailPage: React.FC = () => {
               {formatDateVN(appointment.date)}
             </span>
           </div>
+          {appointment.queueNumber != null && (
+            <div className="p-space-md rounded-xl bg-primary-fixed/50">
+              <span className="font-label-sm text-on-surface-variant block">Số tiếp nhận</span>
+              <span className="font-title-lg text-primary font-bold tabular-nums mt-0.5 block">
+                {appointment.queueNumber}
+              </span>
+            </div>
+          )}
           <div className="p-space-md rounded-xl bg-surface-container-low">
             <span className="font-label-sm text-label-sm text-on-surface-variant block">
               Giờ khám

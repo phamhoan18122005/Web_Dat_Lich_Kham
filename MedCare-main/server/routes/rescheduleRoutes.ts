@@ -596,6 +596,7 @@ rescheduleRouter.patch(
         await conn.query(
           `UPDATE \`lịch hẹn\`
            SET \`Trạng thái\` = 'DA_HUY',
+               \`queueNumber\` = NULL,
                \`MãNV\` = NULL,
                \`Thời gian đến khám\` = NULL,
                \`Thời gian hoàn thành\` = NULL,

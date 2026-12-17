@@ -145,6 +145,7 @@ interface ClinicContextValue {
   dismissToast: (id: string) => void;
   markAllNotificationsRead: () => Promise<void>;
   bookAppointment: (input: BookAppointmentInput) => Promise<ActionResult>;
+  refreshSlots: () => Promise<void>;
   rescheduleAppointment: (appointmentId: string, newSlotId: string) => Promise<ActionResult>;
   cancelAppointment: (
     appointmentId: string,
@@ -565,6 +566,13 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return { ok: true };
   };
 
+  const refreshSlots: ClinicContextValue['refreshSlots'] = async () => {
+    const res = await api.getSlots();
+    if (res.ok && res.slots) {
+      setState((prev) => ({ ...prev, slots: res.slots! }));
+    }
+  };
+
   const updateSlot: ClinicContextValue['updateSlot'] = async (slotId, updates) => {
     const res = await api.updateSlot(slotId, updates);
     if (!res.ok) {
@@ -779,6 +787,7 @@ export const ClinicProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         dismissToast,
         markAllNotificationsRead,
         bookAppointment,
+        refreshSlots,
         rescheduleAppointment,
         cancelAppointment,
         updateAppointmentStatus,

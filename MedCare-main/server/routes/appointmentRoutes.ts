@@ -366,6 +366,7 @@ appointmentRouter.patch(
       await conn.query(
         `UPDATE \`lịch hẹn\`
          SET \`Trạng thái\` = 'DA_HUY',
+             \`queueNumber\` = NULL,
              \`MãNV\` = NULL,
              \`Thời gian đến khám\` = NULL,
              \`Thời gian hoàn thành\` = NULL,
@@ -416,21 +417,49 @@ appointmentRouter.patch(
 
     await withTransaction(async (conn) => {
       const [aptRows] = await conn.query<RowDataPacket[]>(
-        `SELECT * FROM \`lịch hẹn\` WHERE \`MaLich\` = ? FOR UPDATE`,
+        `SELECT apt.*, k.\`Ngày khám\` AS examDate, apt.\`MãBacsi\` AS doctorId
+         FROM \`lịch hẹn\` apt
+         JOIN \`khung khám\` k ON k.\`MaKhung\` = apt.\`MãKhung\` AND k.\`MãBacsi\` = apt.\`MãBacsi\`
+         WHERE apt.\`MaLich\` = ? FOR UPDATE`,
         [maLich]
       );
       if (aptRows.length === 0) throw new HttpError(404, 'Không tìm thấy lịch hẹn.');
 
       if (status === 'ARRIVED') {
+        const appointment = aptRows[0];
+        const currentStatus = String(appointment['Trạng thái']);
+        if (currentStatus === 'DA_HUY' || currentStatus === 'VANG_MAT') {
+          throw new HttpError(409, 'Lịch đã hủy hoặc vắng mặt không thể cấp số tiếp nhận.');
+        }
+        let queueNumber = appointment.queueNumber == null ? null : Number(appointment.queueNumber);
+        if (queueNumber == null) {
+          const doctorId = String(appointment.doctorId);
+          const examDate = String(appointment.examDate).slice(0, 10);
+          await conn.query(
+            `INSERT INTO \`doctor_daily_sequences\` (\`doctorId\`, \`examDate\`, \`lastNumber\`)
+             VALUES (?, ?, 0) ON DUPLICATE KEY UPDATE \`lastNumber\` = \`lastNumber\``,
+            [doctorId, examDate]
+          );
+          const [sequenceRows] = await conn.query<RowDataPacket[]>(
+            `SELECT \`lastNumber\` FROM \`doctor_daily_sequences\` WHERE \`doctorId\` = ? AND \`examDate\` = ? FOR UPDATE`,
+            [doctorId, examDate]
+          );
+          queueNumber = Number(sequenceRows[0].lastNumber) + 1;
+          await conn.query(
+            `UPDATE \`doctor_daily_sequences\` SET \`lastNumber\` = ? WHERE \`doctorId\` = ? AND \`examDate\` = ?`,
+            [queueNumber, doctorId, examDate]
+          );
+        }
         await conn.query(
           `UPDATE \`lịch hẹn\`
            SET \`Trạng thái\` = 'DA_DEN',
+               \`queueNumber\` = ?,
                \`MãNV\` = ?,
                \`Thời gian đến khám\` = GREATEST(NOW(), \`Ngày đặt\`),
                \`Thời gian huỷ\` = NULL,
                \`Thời gian hoàn thành\` = NULL
            WHERE \`MaLich\` = ?`,
-          [user.profileId, maLich]
+          [queueNumber, user.profileId, maLich]
         );
       } else if (status === 'COMPLETED') {
         await conn.query(
@@ -447,6 +476,7 @@ appointmentRouter.patch(
         await conn.query(
           `UPDATE \`lịch hẹn\`
            SET \`Trạng thái\` = 'VANG_MAT',
+               \`queueNumber\` = NULL,
                \`MãNV\` = NULL,
                \`Thời gian đến khám\` = NULL,
                \`Thời gian huỷ\` = NULL,
@@ -458,6 +488,7 @@ appointmentRouter.patch(
         await conn.query(
           `UPDATE \`lịch hẹn\`
            SET \`Trạng thái\` = 'DA_HUY',
+               \`queueNumber\` = NULL,
                \`MãNV\` = NULL,
                \`Thời gian đến khám\` = NULL,
                \`Thời gian hoàn thành\` = NULL,

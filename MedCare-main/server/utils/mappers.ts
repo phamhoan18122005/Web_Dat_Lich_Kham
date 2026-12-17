@@ -221,6 +221,7 @@ export function mapAppointmentRow(
     startTime: normalizeHHMM(String(row['Giờ bắt đầu'])),
     endTime: normalizeHHMM(String(row['Giờ kết thúc'])),
     status: mapDbAppointmentStatus(dbStatus),
+    queueNumber: row.queueNumber == null ? undefined : Number(row.queueNumber),
     reason: row.reason ? String(row.reason) : undefined,
     cancelReason: row.cancelReason
       ? String(row.cancelReason)

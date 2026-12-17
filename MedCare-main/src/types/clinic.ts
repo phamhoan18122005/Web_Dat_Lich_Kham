@@ -106,6 +106,7 @@ export interface Appointment {
   startTime: string;
   endTime: string;
   status: AppointmentStatus;
+  queueNumber?: number;
   reason?: string;
   cancelReason?: string;
   createdAt: string;

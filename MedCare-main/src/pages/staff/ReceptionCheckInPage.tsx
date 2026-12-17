@@ -307,6 +307,7 @@ export const ReceptionCheckInPage: React.FC = () => {
                   <th className="py-3.5 px-space-md font-semibold">Người bệnh</th>
                   <th className="py-3.5 px-space-md font-semibold">Bác sĩ &amp; Phòng khám</th>
                   <th className="py-3.5 px-space-md font-semibold">Khung giờ</th>
+                  <th className="py-3.5 px-space-md font-semibold">Số tiếp nhận</th>
                   <th className="py-3.5 px-space-md font-semibold">Trạng thái</th>
                   <th className="py-3.5 px-space-md font-semibold text-right">Thao tác</th>
                 </tr>
@@ -354,6 +355,13 @@ export const ReceptionCheckInPage: React.FC = () => {
                           {apt.startTime} - {apt.endTime}
                         </p>
                         <p className="font-body-sm text-on-surface-variant">{formatDateVN(apt.date)}</p>
+                      </td>
+                      <td className="py-3.5 px-space-md">
+                        {apt.queueNumber != null ? (
+                          <span className="inline-flex items-center justify-center min-w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed font-mono font-bold">
+                            {apt.queueNumber}
+                          </span>
+                        ) : <span className="text-on-surface-variant">—</span>}
                       </td>
                       <td className="py-3.5 px-space-md">{renderStatusBadge(apt.status)}</td>
                       <td className="py-3.5 px-space-md text-right">

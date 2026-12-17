@@ -120,7 +120,8 @@ export async function fetchAppointments(
             b.\`MaChuyenKhoa\`,
             b.\`MãPK\`,
             apt.reason,
-            apt.cancelReason
+            apt.cancelReason,
+            apt.queueNumber AS queueNumber
      FROM \`v_chi_tiet_lich_hen\` v
      JOIN \`lịch hẹn\` apt ON apt.\`MaLich\` = v.\`MaLich\`
      JOIN \`người đặt lịch\` nd ON nd.\`MaND\` = v.\`MãNDL\`
